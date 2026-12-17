@@ -5,204 +5,204 @@
 
 package v1beta1
 
-import xpv1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+import xpv2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 
-// GetCondition of this Dataset.
-func (mg *Dataset) GetCondition(ct xpv1.ConditionType) xpv1.Condition {
+// GetCondition of this ReasoningEngine.
+func (mg *ReasoningEngine) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this Dataset.
-func (mg *Dataset) GetDeletionPolicy() xpv1.DeletionPolicy {
+// GetDeletionPolicy of this ReasoningEngine.
+func (mg *ReasoningEngine) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this Dataset.
-func (mg *Dataset) GetManagementPolicies() xpv1.ManagementPolicies {
+// GetManagementPolicies of this ReasoningEngine.
+func (mg *ReasoningEngine) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this Dataset.
-func (mg *Dataset) GetProviderConfigReference() *xpv1.Reference {
+// GetProviderConfigReference of this ReasoningEngine.
+func (mg *ReasoningEngine) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this Dataset.
-func (mg *Dataset) GetWriteConnectionSecretToReference() *xpv1.SecretReference {
+// GetWriteConnectionSecretToReference of this ReasoningEngine.
+func (mg *ReasoningEngine) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this Dataset.
-func (mg *Dataset) SetConditions(c ...xpv1.Condition) {
+// SetConditions of this ReasoningEngine.
+func (mg *ReasoningEngine) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this Dataset.
-func (mg *Dataset) SetDeletionPolicy(r xpv1.DeletionPolicy) {
+// SetDeletionPolicy of this ReasoningEngine.
+func (mg *ReasoningEngine) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this Dataset.
-func (mg *Dataset) SetManagementPolicies(r xpv1.ManagementPolicies) {
+// SetManagementPolicies of this ReasoningEngine.
+func (mg *ReasoningEngine) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this Dataset.
-func (mg *Dataset) SetProviderConfigReference(r *xpv1.Reference) {
+// SetProviderConfigReference of this ReasoningEngine.
+func (mg *ReasoningEngine) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this Dataset.
-func (mg *Dataset) SetWriteConnectionSecretToReference(r *xpv1.SecretReference) {
+// SetWriteConnectionSecretToReference of this ReasoningEngine.
+func (mg *ReasoningEngine) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this Featurestore.
-func (mg *Featurestore) GetCondition(ct xpv1.ConditionType) xpv1.Condition {
+// GetCondition of this ReasoningEngineIAMBinding.
+func (mg *ReasoningEngineIAMBinding) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this Featurestore.
-func (mg *Featurestore) GetDeletionPolicy() xpv1.DeletionPolicy {
+// GetDeletionPolicy of this ReasoningEngineIAMBinding.
+func (mg *ReasoningEngineIAMBinding) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this Featurestore.
-func (mg *Featurestore) GetManagementPolicies() xpv1.ManagementPolicies {
+// GetManagementPolicies of this ReasoningEngineIAMBinding.
+func (mg *ReasoningEngineIAMBinding) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this Featurestore.
-func (mg *Featurestore) GetProviderConfigReference() *xpv1.Reference {
+// GetProviderConfigReference of this ReasoningEngineIAMBinding.
+func (mg *ReasoningEngineIAMBinding) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this Featurestore.
-func (mg *Featurestore) GetWriteConnectionSecretToReference() *xpv1.SecretReference {
+// GetWriteConnectionSecretToReference of this ReasoningEngineIAMBinding.
+func (mg *ReasoningEngineIAMBinding) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this Featurestore.
-func (mg *Featurestore) SetConditions(c ...xpv1.Condition) {
+// SetConditions of this ReasoningEngineIAMBinding.
+func (mg *ReasoningEngineIAMBinding) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this Featurestore.
-func (mg *Featurestore) SetDeletionPolicy(r xpv1.DeletionPolicy) {
+// SetDeletionPolicy of this ReasoningEngineIAMBinding.
+func (mg *ReasoningEngineIAMBinding) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this Featurestore.
-func (mg *Featurestore) SetManagementPolicies(r xpv1.ManagementPolicies) {
+// SetManagementPolicies of this ReasoningEngineIAMBinding.
+func (mg *ReasoningEngineIAMBinding) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this Featurestore.
-func (mg *Featurestore) SetProviderConfigReference(r *xpv1.Reference) {
+// SetProviderConfigReference of this ReasoningEngineIAMBinding.
+func (mg *ReasoningEngineIAMBinding) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this Featurestore.
-func (mg *Featurestore) SetWriteConnectionSecretToReference(r *xpv1.SecretReference) {
+// SetWriteConnectionSecretToReference of this ReasoningEngineIAMBinding.
+func (mg *ReasoningEngineIAMBinding) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this FeaturestoreEntitytype.
-func (mg *FeaturestoreEntitytype) GetCondition(ct xpv1.ConditionType) xpv1.Condition {
+// GetCondition of this ReasoningEngineIAMMember.
+func (mg *ReasoningEngineIAMMember) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this FeaturestoreEntitytype.
-func (mg *FeaturestoreEntitytype) GetDeletionPolicy() xpv1.DeletionPolicy {
+// GetDeletionPolicy of this ReasoningEngineIAMMember.
+func (mg *ReasoningEngineIAMMember) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this FeaturestoreEntitytype.
-func (mg *FeaturestoreEntitytype) GetManagementPolicies() xpv1.ManagementPolicies {
+// GetManagementPolicies of this ReasoningEngineIAMMember.
+func (mg *ReasoningEngineIAMMember) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this FeaturestoreEntitytype.
-func (mg *FeaturestoreEntitytype) GetProviderConfigReference() *xpv1.Reference {
+// GetProviderConfigReference of this ReasoningEngineIAMMember.
+func (mg *ReasoningEngineIAMMember) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this FeaturestoreEntitytype.
-func (mg *FeaturestoreEntitytype) GetWriteConnectionSecretToReference() *xpv1.SecretReference {
+// GetWriteConnectionSecretToReference of this ReasoningEngineIAMMember.
+func (mg *ReasoningEngineIAMMember) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this FeaturestoreEntitytype.
-func (mg *FeaturestoreEntitytype) SetConditions(c ...xpv1.Condition) {
+// SetConditions of this ReasoningEngineIAMMember.
+func (mg *ReasoningEngineIAMMember) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this FeaturestoreEntitytype.
-func (mg *FeaturestoreEntitytype) SetDeletionPolicy(r xpv1.DeletionPolicy) {
+// SetDeletionPolicy of this ReasoningEngineIAMMember.
+func (mg *ReasoningEngineIAMMember) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this FeaturestoreEntitytype.
-func (mg *FeaturestoreEntitytype) SetManagementPolicies(r xpv1.ManagementPolicies) {
+// SetManagementPolicies of this ReasoningEngineIAMMember.
+func (mg *ReasoningEngineIAMMember) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this FeaturestoreEntitytype.
-func (mg *FeaturestoreEntitytype) SetProviderConfigReference(r *xpv1.Reference) {
+// SetProviderConfigReference of this ReasoningEngineIAMMember.
+func (mg *ReasoningEngineIAMMember) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this FeaturestoreEntitytype.
-func (mg *FeaturestoreEntitytype) SetWriteConnectionSecretToReference(r *xpv1.SecretReference) {
+// SetWriteConnectionSecretToReference of this ReasoningEngineIAMMember.
+func (mg *ReasoningEngineIAMMember) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this Tensorboard.
-func (mg *Tensorboard) GetCondition(ct xpv1.ConditionType) xpv1.Condition {
+// GetCondition of this ReasoningEngineIAMPolicy.
+func (mg *ReasoningEngineIAMPolicy) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this Tensorboard.
-func (mg *Tensorboard) GetDeletionPolicy() xpv1.DeletionPolicy {
+// GetDeletionPolicy of this ReasoningEngineIAMPolicy.
+func (mg *ReasoningEngineIAMPolicy) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this Tensorboard.
-func (mg *Tensorboard) GetManagementPolicies() xpv1.ManagementPolicies {
+// GetManagementPolicies of this ReasoningEngineIAMPolicy.
+func (mg *ReasoningEngineIAMPolicy) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this Tensorboard.
-func (mg *Tensorboard) GetProviderConfigReference() *xpv1.Reference {
+// GetProviderConfigReference of this ReasoningEngineIAMPolicy.
+func (mg *ReasoningEngineIAMPolicy) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this Tensorboard.
-func (mg *Tensorboard) GetWriteConnectionSecretToReference() *xpv1.SecretReference {
+// GetWriteConnectionSecretToReference of this ReasoningEngineIAMPolicy.
+func (mg *ReasoningEngineIAMPolicy) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this Tensorboard.
-func (mg *Tensorboard) SetConditions(c ...xpv1.Condition) {
+// SetConditions of this ReasoningEngineIAMPolicy.
+func (mg *ReasoningEngineIAMPolicy) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this Tensorboard.
-func (mg *Tensorboard) SetDeletionPolicy(r xpv1.DeletionPolicy) {
+// SetDeletionPolicy of this ReasoningEngineIAMPolicy.
+func (mg *ReasoningEngineIAMPolicy) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this Tensorboard.
-func (mg *Tensorboard) SetManagementPolicies(r xpv1.ManagementPolicies) {
+// SetManagementPolicies of this ReasoningEngineIAMPolicy.
+func (mg *ReasoningEngineIAMPolicy) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this Tensorboard.
-func (mg *Tensorboard) SetProviderConfigReference(r *xpv1.Reference) {
+// SetProviderConfigReference of this ReasoningEngineIAMPolicy.
+func (mg *ReasoningEngineIAMPolicy) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this Tensorboard.
-func (mg *Tensorboard) SetWriteConnectionSecretToReference(r *xpv1.SecretReference) {
+// SetWriteConnectionSecretToReference of this ReasoningEngineIAMPolicy.
+func (mg *ReasoningEngineIAMPolicy) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }

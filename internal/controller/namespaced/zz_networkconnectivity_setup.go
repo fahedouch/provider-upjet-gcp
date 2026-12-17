@@ -9,11 +9,12 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	group "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/networkconnectivity/group"
-	hub "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/networkconnectivity/hub"
-	internalrange "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/networkconnectivity/internalrange"
-	serviceconnectionpolicy "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/networkconnectivity/serviceconnectionpolicy"
-	spoke "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/networkconnectivity/spoke"
+	group "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/networkconnectivity/group"
+	hub "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/networkconnectivity/hub"
+	internalrange "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/networkconnectivity/internalrange"
+	regionalendpoint "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/networkconnectivity/regionalendpoint"
+	serviceconnectionpolicy "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/networkconnectivity/serviceconnectionpolicy"
+	spoke "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/networkconnectivity/spoke"
 )
 
 // Setup_networkconnectivity creates all controllers with the supplied logger and adds them to
@@ -23,6 +24,7 @@ func Setup_networkconnectivity(mgr ctrl.Manager, o controller.Options) error {
 		group.Setup,
 		hub.Setup,
 		internalrange.Setup,
+		regionalendpoint.Setup,
 		serviceconnectionpolicy.Setup,
 		spoke.Setup,
 	} {
@@ -40,10 +42,28 @@ func SetupGated_networkconnectivity(mgr ctrl.Manager, o controller.Options) erro
 		group.SetupGated,
 		hub.SetupGated,
 		internalrange.SetupGated,
+		regionalendpoint.SetupGated,
 		serviceconnectionpolicy.SetupGated,
 		spoke.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_networkconnectivity registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_networkconnectivity(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		group.SetupWebhookWithManager,
+		hub.SetupWebhookWithManager,
+		internalrange.SetupWebhookWithManager,
+		regionalendpoint.SetupWebhookWithManager,
+		serviceconnectionpolicy.SetupWebhookWithManager,
+		spoke.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

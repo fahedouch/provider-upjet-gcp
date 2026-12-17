@@ -10,7 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type AcceleratorsInitParameters struct {
@@ -40,6 +40,55 @@ type AcceleratorsParameters struct {
 	// The short name of the accelerator type to expose to this instance. For example, nvidia-tesla-k80.
 	// +kubebuilder:validation:Optional
 	AcceleratorType *string `json:"acceleratorType" tf:"accelerator_type,omitempty"`
+}
+
+type AttachedDiskConfigInitParameters struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type AttachedDiskConfigObservation struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type AttachedDiskConfigParameters struct {
+
+	// Size of the attached disk, specified in GB.
+	// +kubebuilder:validation:Optional
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	// +kubebuilder:validation:Optional
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
 }
 
 type AutoscalingConfigInitParameters struct {
@@ -182,6 +231,8 @@ type ClusterConfigInitParameters struct {
 	// The tier of the cluster.
 	ClusterTier *string `json:"clusterTier,omitempty" tf:"cluster_tier,omitempty"`
 
+	ClusterType *string `json:"clusterType,omitempty" tf:"cluster_type,omitempty"`
+
 	// The Compute Engine accelerator (GPU) configuration for these instances. Can be specified multiple times.
 	// Structure defined below.
 	DataprocMetricConfig *DataprocMetricConfigInitParameters `json:"dataprocMetricConfig,omitempty" tf:"dataproc_metric_config,omitempty"`
@@ -193,6 +244,9 @@ type ClusterConfigInitParameters struct {
 	// The config settings for port access on the cluster.
 	// Structure defined below.
 	EndpointConfig *EndpointConfigInitParameters `json:"endpointConfig,omitempty" tf:"endpoint_config,omitempty"`
+
+	// The cluster engine.
+	Engine *string `json:"engine,omitempty" tf:"engine,omitempty"`
 
 	// Common config settings for resources of Google Compute Engine cluster
 	// instances, applicable to all instances in the cluster. Structure defined below.
@@ -264,6 +318,8 @@ type ClusterConfigObservation struct {
 	// The tier of the cluster.
 	ClusterTier *string `json:"clusterTier,omitempty" tf:"cluster_tier,omitempty"`
 
+	ClusterType *string `json:"clusterType,omitempty" tf:"cluster_type,omitempty"`
+
 	// The Compute Engine accelerator (GPU) configuration for these instances. Can be specified multiple times.
 	// Structure defined below.
 	DataprocMetricConfig *DataprocMetricConfigObservation `json:"dataprocMetricConfig,omitempty" tf:"dataproc_metric_config,omitempty"`
@@ -275,6 +331,9 @@ type ClusterConfigObservation struct {
 	// The config settings for port access on the cluster.
 	// Structure defined below.
 	EndpointConfig *EndpointConfigObservation `json:"endpointConfig,omitempty" tf:"endpoint_config,omitempty"`
+
+	// The cluster engine.
+	Engine *string `json:"engine,omitempty" tf:"engine,omitempty"`
 
 	// Common config settings for resources of Google Compute Engine cluster
 	// instances, applicable to all instances in the cluster. Structure defined below.
@@ -344,6 +403,9 @@ type ClusterConfigParameters struct {
 	// +kubebuilder:validation:Optional
 	ClusterTier *string `json:"clusterTier,omitempty" tf:"cluster_tier,omitempty"`
 
+	// +kubebuilder:validation:Optional
+	ClusterType *string `json:"clusterType,omitempty" tf:"cluster_type,omitempty"`
+
 	// The Compute Engine accelerator (GPU) configuration for these instances. Can be specified multiple times.
 	// Structure defined below.
 	// +kubebuilder:validation:Optional
@@ -358,6 +420,10 @@ type ClusterConfigParameters struct {
 	// Structure defined below.
 	// +kubebuilder:validation:Optional
 	EndpointConfig *EndpointConfigParameters `json:"endpointConfig,omitempty" tf:"endpoint_config,omitempty"`
+
+	// The cluster engine.
+	// +kubebuilder:validation:Optional
+	Engine *string `json:"engine,omitempty" tf:"engine,omitempty"`
 
 	// Common config settings for resources of Google Compute Engine cluster
 	// instances, applicable to all instances in the cluster. Structure defined below.
@@ -432,6 +498,9 @@ type ClusterConfigWorkerConfigInitParameters struct {
 	// for more information.
 	ImageURI *string `json:"imageUri,omitempty" tf:"image_uri,omitempty"`
 
+	// Instance flexibility Policy allowing a mixture of VM shapes.
+	InstanceFlexibilityPolicy *WorkerConfigInstanceFlexibilityPolicyInitParameters `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
+
 	// The name of a Google Compute Engine machine type
 	// to create for the worker nodes. If not specified, GCP will default to a predetermined
 	// computed value (currently n1-standard-4).
@@ -467,6 +536,9 @@ type ClusterConfigWorkerConfigObservation struct {
 	// The URI for the image to use for this worker.  See the guide
 	// for more information.
 	ImageURI *string `json:"imageUri,omitempty" tf:"image_uri,omitempty"`
+
+	// Instance flexibility Policy allowing a mixture of VM shapes.
+	InstanceFlexibilityPolicy *WorkerConfigInstanceFlexibilityPolicyObservation `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
 
 	// List of worker instance names which have been assigned
 	// to the cluster.
@@ -510,6 +582,10 @@ type ClusterConfigWorkerConfigParameters struct {
 	// for more information.
 	// +kubebuilder:validation:Optional
 	ImageURI *string `json:"imageUri,omitempty" tf:"image_uri,omitempty"`
+
+	// Instance flexibility Policy allowing a mixture of VM shapes.
+	// +kubebuilder:validation:Optional
+	InstanceFlexibilityPolicy *WorkerConfigInstanceFlexibilityPolicyParameters `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
 
 	// The name of a Google Compute Engine machine type
 	// to create for the worker nodes. If not specified, GCP will default to a predetermined
@@ -580,6 +656,10 @@ type ClusterObservation struct {
 	// Allows you to configure various aspects of the cluster.
 	// Structure defined below.
 	ClusterConfig *ClusterConfigObservation `json:"clusterConfig,omitempty" tf:"cluster_config,omitempty"`
+
+	// Defaults to "DELETE".
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
 
 	// (Computed) The list of labels (key/value pairs) to be applied to
 	// instances in the cluster. GCP generates some itself including goog-dataproc-cluster-name
@@ -668,19 +748,29 @@ type ClusterParameters struct {
 
 type ConfidentialInstanceConfigInitParameters struct {
 
-	// Defines whether the instance should have confidential compute enabled.
+	// Defines the confidential compute type of the instance. Valid values are "CONFIDENTIAL_INSTANCE_TYPE_UNSPECIFIED", "SEV", "SEV_SNP", "TDX".
+	ConfidentialInstanceType *string `json:"confidentialInstanceType,omitempty" tf:"confidential_instance_type,omitempty"`
+
+	// Defines whether the instance should have confidential compute enabled. enable_confidential_compute is deprecated and will be removed in a future major release. Use confidential_instance_type instead.
 	EnableConfidentialCompute *bool `json:"enableConfidentialCompute,omitempty" tf:"enable_confidential_compute,omitempty"`
 }
 
 type ConfidentialInstanceConfigObservation struct {
 
-	// Defines whether the instance should have confidential compute enabled.
+	// Defines the confidential compute type of the instance. Valid values are "CONFIDENTIAL_INSTANCE_TYPE_UNSPECIFIED", "SEV", "SEV_SNP", "TDX".
+	ConfidentialInstanceType *string `json:"confidentialInstanceType,omitempty" tf:"confidential_instance_type,omitempty"`
+
+	// Defines whether the instance should have confidential compute enabled. enable_confidential_compute is deprecated and will be removed in a future major release. Use confidential_instance_type instead.
 	EnableConfidentialCompute *bool `json:"enableConfidentialCompute,omitempty" tf:"enable_confidential_compute,omitempty"`
 }
 
 type ConfidentialInstanceConfigParameters struct {
 
-	// Defines whether the instance should have confidential compute enabled.
+	// Defines the confidential compute type of the instance. Valid values are "CONFIDENTIAL_INSTANCE_TYPE_UNSPECIFIED", "SEV", "SEV_SNP", "TDX".
+	// +kubebuilder:validation:Optional
+	ConfidentialInstanceType *string `json:"confidentialInstanceType,omitempty" tf:"confidential_instance_type,omitempty"`
+
+	// Defines whether the instance should have confidential compute enabled. enable_confidential_compute is deprecated and will be removed in a future major release. Use confidential_instance_type instead.
 	// +kubebuilder:validation:Optional
 	EnableConfidentialCompute *bool `json:"enableConfidentialCompute,omitempty" tf:"enable_confidential_compute,omitempty"`
 }
@@ -778,7 +868,62 @@ type DataprocMetricConfigParameters struct {
 	Metrics []MetricsParameters `json:"metrics" tf:"metrics,omitempty"`
 }
 
+type DiskConfigAttachedDiskConfigInitParameters struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type DiskConfigAttachedDiskConfigObservation struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type DiskConfigAttachedDiskConfigParameters struct {
+
+	// Size of the attached disk, specified in GB.
+	// +kubebuilder:validation:Optional
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	// +kubebuilder:validation:Optional
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
 type DiskConfigInitParameters struct {
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
 
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
@@ -804,6 +949,12 @@ type DiskConfigInitParameters struct {
 
 type DiskConfigObservation struct {
 
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
 	// smallest allowed disk size is 10GB. GCP will default to a predetermined
@@ -827,6 +978,14 @@ type DiskConfigObservation struct {
 }
 
 type DiskConfigParameters struct {
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
 
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
@@ -931,15 +1090,21 @@ type GceClusterConfigInitParameters struct {
 	// Reservation Affinity for consuming zonal reservation.
 	ReservationAffinity *ReservationAffinityInitParameters `json:"reservationAffinity,omitempty" tf:"reservation_affinity,omitempty"`
 
+	// A map of resource manager tags to add to all instances.
+	// Keys must be in the format tagKeys/{tag_key_id} and values in the format tagValues/{tag_value_id}
+	// (see Secure tags).
+	// +mapType=granular
+	ResourceManagerTags map[string]*string `json:"resourceManagerTags,omitempty" tf:"resource_manager_tags,omitempty"`
+
 	// The service account to be used by the Node VMs.
 	// If not specified, the "default" service account is used.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/cloudplatform/v1beta1.ServiceAccount
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/cloudplatform/v1beta1.ServiceAccount
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("email",true)
 	ServiceAccount *string `json:"serviceAccount,omitempty" tf:"service_account,omitempty"`
 
 	// Reference to a ServiceAccount in cloudplatform to populate serviceAccount.
 	// +kubebuilder:validation:Optional
-	ServiceAccountRef *v1.Reference `json:"serviceAccountRef,omitempty" tf:"-"`
+	ServiceAccountRef *v2.Reference `json:"serviceAccountRef,omitempty" tf:"-"`
 
 	// The set of Google API scopes
 	// to be made available on all of the node VMs under the service_account
@@ -951,7 +1116,7 @@ type GceClusterConfigInitParameters struct {
 
 	// Selector for a ServiceAccount in cloudplatform to populate serviceAccount.
 	// +kubebuilder:validation:Optional
-	ServiceAccountSelector *v1.Selector `json:"serviceAccountSelector,omitempty" tf:"-"`
+	ServiceAccountSelector *v2.Selector `json:"serviceAccountSelector,omitempty" tf:"-"`
 
 	// Shielded Instance Config for clusters using Compute Engine Shielded VMs.
 	ShieldedInstanceConfig *ShieldedInstanceConfigInitParameters `json:"shieldedInstanceConfig,omitempty" tf:"shielded_instance_config,omitempty"`
@@ -1002,6 +1167,12 @@ type GceClusterConfigObservation struct {
 
 	// Reservation Affinity for consuming zonal reservation.
 	ReservationAffinity *ReservationAffinityObservation `json:"reservationAffinity,omitempty" tf:"reservation_affinity,omitempty"`
+
+	// A map of resource manager tags to add to all instances.
+	// Keys must be in the format tagKeys/{tag_key_id} and values in the format tagValues/{tag_value_id}
+	// (see Secure tags).
+	// +mapType=granular
+	ResourceManagerTags map[string]*string `json:"resourceManagerTags,omitempty" tf:"resource_manager_tags,omitempty"`
 
 	// The service account to be used by the Node VMs.
 	// If not specified, the "default" service account is used.
@@ -1071,16 +1242,23 @@ type GceClusterConfigParameters struct {
 	// +kubebuilder:validation:Optional
 	ReservationAffinity *ReservationAffinityParameters `json:"reservationAffinity,omitempty" tf:"reservation_affinity,omitempty"`
 
+	// A map of resource manager tags to add to all instances.
+	// Keys must be in the format tagKeys/{tag_key_id} and values in the format tagValues/{tag_value_id}
+	// (see Secure tags).
+	// +kubebuilder:validation:Optional
+	// +mapType=granular
+	ResourceManagerTags map[string]*string `json:"resourceManagerTags,omitempty" tf:"resource_manager_tags,omitempty"`
+
 	// The service account to be used by the Node VMs.
 	// If not specified, the "default" service account is used.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/cloudplatform/v1beta1.ServiceAccount
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/cloudplatform/v1beta1.ServiceAccount
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("email",true)
 	// +kubebuilder:validation:Optional
 	ServiceAccount *string `json:"serviceAccount,omitempty" tf:"service_account,omitempty"`
 
 	// Reference to a ServiceAccount in cloudplatform to populate serviceAccount.
 	// +kubebuilder:validation:Optional
-	ServiceAccountRef *v1.Reference `json:"serviceAccountRef,omitempty" tf:"-"`
+	ServiceAccountRef *v2.Reference `json:"serviceAccountRef,omitempty" tf:"-"`
 
 	// The set of Google API scopes
 	// to be made available on all of the node VMs under the service_account
@@ -1093,7 +1271,7 @@ type GceClusterConfigParameters struct {
 
 	// Selector for a ServiceAccount in cloudplatform to populate serviceAccount.
 	// +kubebuilder:validation:Optional
-	ServiceAccountSelector *v1.Selector `json:"serviceAccountSelector,omitempty" tf:"-"`
+	ServiceAccountSelector *v2.Selector `json:"serviceAccountSelector,omitempty" tf:"-"`
 
 	// Shielded Instance Config for clusters using Compute Engine Shielded VMs.
 	// +kubebuilder:validation:Optional
@@ -1226,9 +1404,214 @@ type InstanceFlexibilityPolicyInitParameters struct {
 
 	// List of instance selection options that the group will use when creating new VMs.
 	InstanceSelectionList []InstanceSelectionListInitParameters `json:"instanceSelectionList,omitempty" tf:"instance_selection_list,omitempty"`
+}
 
-	// Defines how the Group selects the provisioning model to ensure required reliability.
-	ProvisioningModelMix *ProvisioningModelMixInitParameters `json:"provisioningModelMix,omitempty" tf:"provisioning_model_mix,omitempty"`
+type InstanceFlexibilityPolicyInstanceSelectionListDiskConfigAttachedDiskConfigInitParameters struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type InstanceFlexibilityPolicyInstanceSelectionListDiskConfigAttachedDiskConfigObservation struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type InstanceFlexibilityPolicyInstanceSelectionListDiskConfigAttachedDiskConfigParameters struct {
+
+	// Size of the attached disk, specified in GB.
+	// +kubebuilder:validation:Optional
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	// +kubebuilder:validation:Optional
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type InstanceFlexibilityPolicyInstanceSelectionListDiskConfigInitParameters struct {
+
+	// Attached disk configuration.
+	AttachedDiskConfig []InstanceSelectionListDiskConfigAttachedDiskConfigInitParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
+	// Size of the primary disk attached to each node, specified
+	// in GB. The primary disk contains the boot volume and system libraries, and the
+	// smallest allowed disk size is 10GB. GCP will default to a predetermined
+	// computed value if not set (currently 500GB). Note: If SSDs are not
+	// attached, it also contains the HDFS data blocks and Hadoop working directories.
+	BootDiskSizeGb *float64 `json:"bootDiskSizeGb,omitempty" tf:"boot_disk_size_gb,omitempty"`
+
+	// The disk type of the primary disk attached to each node.
+	// One of "pd-ssd" or "pd-standard". Defaults to "pd-standard".
+	BootDiskType *string `json:"bootDiskType,omitempty" tf:"boot_disk_type,omitempty"`
+
+	// Optional. Interface type of local SSDs (default is "scsi").
+	// Valid values: "scsi" (Small Computer System Interface), "nvme" (Non-Volatile
+	// Memory Express). See
+	// local SSD performance.
+	LocalSsdInterface *string `json:"localSsdInterface,omitempty" tf:"local_ssd_interface,omitempty"`
+
+	// The amount of local SSD disks that will be
+	// attached to each master cluster node. Defaults to 0.
+	NumLocalSsds *float64 `json:"numLocalSsds,omitempty" tf:"num_local_ssds,omitempty"`
+}
+
+type InstanceFlexibilityPolicyInstanceSelectionListDiskConfigObservation struct {
+
+	// Attached disk configuration.
+	AttachedDiskConfig []InstanceSelectionListDiskConfigAttachedDiskConfigObservation `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
+	// Size of the primary disk attached to each node, specified
+	// in GB. The primary disk contains the boot volume and system libraries, and the
+	// smallest allowed disk size is 10GB. GCP will default to a predetermined
+	// computed value if not set (currently 500GB). Note: If SSDs are not
+	// attached, it also contains the HDFS data blocks and Hadoop working directories.
+	BootDiskSizeGb *float64 `json:"bootDiskSizeGb,omitempty" tf:"boot_disk_size_gb,omitempty"`
+
+	// The disk type of the primary disk attached to each node.
+	// One of "pd-ssd" or "pd-standard". Defaults to "pd-standard".
+	BootDiskType *string `json:"bootDiskType,omitempty" tf:"boot_disk_type,omitempty"`
+
+	// Optional. Interface type of local SSDs (default is "scsi").
+	// Valid values: "scsi" (Small Computer System Interface), "nvme" (Non-Volatile
+	// Memory Express). See
+	// local SSD performance.
+	LocalSsdInterface *string `json:"localSsdInterface,omitempty" tf:"local_ssd_interface,omitempty"`
+
+	// The amount of local SSD disks that will be
+	// attached to each master cluster node. Defaults to 0.
+	NumLocalSsds *float64 `json:"numLocalSsds,omitempty" tf:"num_local_ssds,omitempty"`
+}
+
+type InstanceFlexibilityPolicyInstanceSelectionListDiskConfigParameters struct {
+
+	// Attached disk configuration.
+	// +kubebuilder:validation:Optional
+	AttachedDiskConfig []InstanceSelectionListDiskConfigAttachedDiskConfigParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
+	// Size of the primary disk attached to each node, specified
+	// in GB. The primary disk contains the boot volume and system libraries, and the
+	// smallest allowed disk size is 10GB. GCP will default to a predetermined
+	// computed value if not set (currently 500GB). Note: If SSDs are not
+	// attached, it also contains the HDFS data blocks and Hadoop working directories.
+	// +kubebuilder:validation:Optional
+	BootDiskSizeGb *float64 `json:"bootDiskSizeGb,omitempty" tf:"boot_disk_size_gb,omitempty"`
+
+	// The disk type of the primary disk attached to each node.
+	// One of "pd-ssd" or "pd-standard". Defaults to "pd-standard".
+	// +kubebuilder:validation:Optional
+	BootDiskType *string `json:"bootDiskType,omitempty" tf:"boot_disk_type,omitempty"`
+
+	// Optional. Interface type of local SSDs (default is "scsi").
+	// Valid values: "scsi" (Small Computer System Interface), "nvme" (Non-Volatile
+	// Memory Express). See
+	// local SSD performance.
+	// +kubebuilder:validation:Optional
+	LocalSsdInterface *string `json:"localSsdInterface,omitempty" tf:"local_ssd_interface,omitempty"`
+
+	// The amount of local SSD disks that will be
+	// attached to each master cluster node. Defaults to 0.
+	// +kubebuilder:validation:Optional
+	NumLocalSsds *float64 `json:"numLocalSsds,omitempty" tf:"num_local_ssds,omitempty"`
+}
+
+type InstanceFlexibilityPolicyInstanceSelectionListInitParameters struct {
+
+	// Disk configuration to apply to the instances in this instance selection.
+	DiskConfig *InstanceFlexibilityPolicyInstanceSelectionListDiskConfigInitParameters `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
+
+	// Full machine-type names, e.g. "n1-standard-16".
+	MachineTypes []*string `json:"machineTypes,omitempty" tf:"machine_types,omitempty"`
+
+	// Preference of this instance selection. A lower number means higher preference. Dataproc will first try to create a VM based on the machine-type with priority rank and fallback to next rank based on availability. Machine types and instance selections with the same priority have the same preference.
+	Rank *float64 `json:"rank,omitempty" tf:"rank,omitempty"`
+}
+
+type InstanceFlexibilityPolicyInstanceSelectionListObservation struct {
+
+	// Disk configuration to apply to the instances in this instance selection.
+	DiskConfig *InstanceFlexibilityPolicyInstanceSelectionListDiskConfigObservation `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
+
+	// Full machine-type names, e.g. "n1-standard-16".
+	MachineTypes []*string `json:"machineTypes,omitempty" tf:"machine_types,omitempty"`
+
+	// Preference of this instance selection. A lower number means higher preference. Dataproc will first try to create a VM based on the machine-type with priority rank and fallback to next rank based on availability. Machine types and instance selections with the same priority have the same preference.
+	Rank *float64 `json:"rank,omitempty" tf:"rank,omitempty"`
+}
+
+type InstanceFlexibilityPolicyInstanceSelectionListParameters struct {
+
+	// Disk configuration to apply to the instances in this instance selection.
+	// +kubebuilder:validation:Optional
+	DiskConfig *InstanceFlexibilityPolicyInstanceSelectionListDiskConfigParameters `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
+
+	// Full machine-type names, e.g. "n1-standard-16".
+	// +kubebuilder:validation:Optional
+	MachineTypes []*string `json:"machineTypes,omitempty" tf:"machine_types,omitempty"`
+
+	// Preference of this instance selection. A lower number means higher preference. Dataproc will first try to create a VM based on the machine-type with priority rank and fallback to next rank based on availability. Machine types and instance selections with the same priority have the same preference.
+	// +kubebuilder:validation:Optional
+	Rank *float64 `json:"rank,omitempty" tf:"rank,omitempty"`
+}
+
+type InstanceFlexibilityPolicyInstanceSelectionResultsInitParameters struct {
+}
+
+type InstanceFlexibilityPolicyInstanceSelectionResultsObservation struct {
+
+	// The name of a Compute Engine machine type.
+	MachineType *string `json:"machineType,omitempty" tf:"machine_type,omitempty"`
+
+	VMCount *float64 `json:"vmCount,omitempty" tf:"vm_count,omitempty"`
+}
+
+type InstanceFlexibilityPolicyInstanceSelectionResultsParameters struct {
 }
 
 type InstanceFlexibilityPolicyObservation struct {
@@ -1237,9 +1620,6 @@ type InstanceFlexibilityPolicyObservation struct {
 	InstanceSelectionList []InstanceSelectionListObservation `json:"instanceSelectionList,omitempty" tf:"instance_selection_list,omitempty"`
 
 	InstanceSelectionResults []InstanceSelectionResultsObservation `json:"instanceSelectionResults,omitempty" tf:"instance_selection_results,omitempty"`
-
-	// Defines how the Group selects the provisioning model to ensure required reliability.
-	ProvisioningModelMix *ProvisioningModelMixObservation `json:"provisioningModelMix,omitempty" tf:"provisioning_model_mix,omitempty"`
 }
 
 type InstanceFlexibilityPolicyParameters struct {
@@ -1247,13 +1627,167 @@ type InstanceFlexibilityPolicyParameters struct {
 	// List of instance selection options that the group will use when creating new VMs.
 	// +kubebuilder:validation:Optional
 	InstanceSelectionList []InstanceSelectionListParameters `json:"instanceSelectionList,omitempty" tf:"instance_selection_list,omitempty"`
+}
 
-	// Defines how the Group selects the provisioning model to ensure required reliability.
+type InstanceSelectionListDiskConfigAttachedDiskConfigInitParameters struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type InstanceSelectionListDiskConfigAttachedDiskConfigObservation struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type InstanceSelectionListDiskConfigAttachedDiskConfigParameters struct {
+
+	// Size of the attached disk, specified in GB.
 	// +kubebuilder:validation:Optional
-	ProvisioningModelMix *ProvisioningModelMixParameters `json:"provisioningModelMix,omitempty" tf:"provisioning_model_mix,omitempty"`
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	// +kubebuilder:validation:Optional
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type InstanceSelectionListDiskConfigInitParameters struct {
+
+	// Attached disk configuration.
+	AttachedDiskConfig []DiskConfigAttachedDiskConfigInitParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
+	// Size of the primary disk attached to each node, specified
+	// in GB. The primary disk contains the boot volume and system libraries, and the
+	// smallest allowed disk size is 10GB. GCP will default to a predetermined
+	// computed value if not set (currently 500GB). Note: If SSDs are not
+	// attached, it also contains the HDFS data blocks and Hadoop working directories.
+	BootDiskSizeGb *float64 `json:"bootDiskSizeGb,omitempty" tf:"boot_disk_size_gb,omitempty"`
+
+	// The disk type of the primary disk attached to each node.
+	// One of "pd-ssd" or "pd-standard". Defaults to "pd-standard".
+	BootDiskType *string `json:"bootDiskType,omitempty" tf:"boot_disk_type,omitempty"`
+
+	// Optional. Interface type of local SSDs (default is "scsi").
+	// Valid values: "scsi" (Small Computer System Interface), "nvme" (Non-Volatile
+	// Memory Express). See
+	// local SSD performance.
+	LocalSsdInterface *string `json:"localSsdInterface,omitempty" tf:"local_ssd_interface,omitempty"`
+
+	// The amount of local SSD disks that will be
+	// attached to each master cluster node. Defaults to 0.
+	NumLocalSsds *float64 `json:"numLocalSsds,omitempty" tf:"num_local_ssds,omitempty"`
+}
+
+type InstanceSelectionListDiskConfigObservation struct {
+
+	// Attached disk configuration.
+	AttachedDiskConfig []DiskConfigAttachedDiskConfigObservation `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
+	// Size of the primary disk attached to each node, specified
+	// in GB. The primary disk contains the boot volume and system libraries, and the
+	// smallest allowed disk size is 10GB. GCP will default to a predetermined
+	// computed value if not set (currently 500GB). Note: If SSDs are not
+	// attached, it also contains the HDFS data blocks and Hadoop working directories.
+	BootDiskSizeGb *float64 `json:"bootDiskSizeGb,omitempty" tf:"boot_disk_size_gb,omitempty"`
+
+	// The disk type of the primary disk attached to each node.
+	// One of "pd-ssd" or "pd-standard". Defaults to "pd-standard".
+	BootDiskType *string `json:"bootDiskType,omitempty" tf:"boot_disk_type,omitempty"`
+
+	// Optional. Interface type of local SSDs (default is "scsi").
+	// Valid values: "scsi" (Small Computer System Interface), "nvme" (Non-Volatile
+	// Memory Express). See
+	// local SSD performance.
+	LocalSsdInterface *string `json:"localSsdInterface,omitempty" tf:"local_ssd_interface,omitempty"`
+
+	// The amount of local SSD disks that will be
+	// attached to each master cluster node. Defaults to 0.
+	NumLocalSsds *float64 `json:"numLocalSsds,omitempty" tf:"num_local_ssds,omitempty"`
+}
+
+type InstanceSelectionListDiskConfigParameters struct {
+
+	// Attached disk configuration.
+	// +kubebuilder:validation:Optional
+	AttachedDiskConfig []DiskConfigAttachedDiskConfigParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
+	// Size of the primary disk attached to each node, specified
+	// in GB. The primary disk contains the boot volume and system libraries, and the
+	// smallest allowed disk size is 10GB. GCP will default to a predetermined
+	// computed value if not set (currently 500GB). Note: If SSDs are not
+	// attached, it also contains the HDFS data blocks and Hadoop working directories.
+	// +kubebuilder:validation:Optional
+	BootDiskSizeGb *float64 `json:"bootDiskSizeGb,omitempty" tf:"boot_disk_size_gb,omitempty"`
+
+	// The disk type of the primary disk attached to each node.
+	// One of "pd-ssd" or "pd-standard". Defaults to "pd-standard".
+	// +kubebuilder:validation:Optional
+	BootDiskType *string `json:"bootDiskType,omitempty" tf:"boot_disk_type,omitempty"`
+
+	// Optional. Interface type of local SSDs (default is "scsi").
+	// Valid values: "scsi" (Small Computer System Interface), "nvme" (Non-Volatile
+	// Memory Express). See
+	// local SSD performance.
+	// +kubebuilder:validation:Optional
+	LocalSsdInterface *string `json:"localSsdInterface,omitempty" tf:"local_ssd_interface,omitempty"`
+
+	// The amount of local SSD disks that will be
+	// attached to each master cluster node. Defaults to 0.
+	// +kubebuilder:validation:Optional
+	NumLocalSsds *float64 `json:"numLocalSsds,omitempty" tf:"num_local_ssds,omitempty"`
 }
 
 type InstanceSelectionListInitParameters struct {
+
+	// Disk configuration to apply to the instances in this instance selection.
+	DiskConfig *InstanceSelectionListDiskConfigInitParameters `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
 
 	// Full machine-type names, e.g. "n1-standard-16".
 	MachineTypes []*string `json:"machineTypes,omitempty" tf:"machine_types,omitempty"`
@@ -1264,6 +1798,9 @@ type InstanceSelectionListInitParameters struct {
 
 type InstanceSelectionListObservation struct {
 
+	// Disk configuration to apply to the instances in this instance selection.
+	DiskConfig *InstanceSelectionListDiskConfigObservation `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
+
 	// Full machine-type names, e.g. "n1-standard-16".
 	MachineTypes []*string `json:"machineTypes,omitempty" tf:"machine_types,omitempty"`
 
@@ -1272,6 +1809,10 @@ type InstanceSelectionListObservation struct {
 }
 
 type InstanceSelectionListParameters struct {
+
+	// Disk configuration to apply to the instances in this instance selection.
+	// +kubebuilder:validation:Optional
+	DiskConfig *InstanceSelectionListDiskConfigParameters `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
 
 	// Full machine-type names, e.g. "n1-standard-16".
 	// +kubebuilder:validation:Optional
@@ -1599,9 +2140,18 @@ type LifecycleConfigInitParameters struct {
 	// Example: "2014-10-02T15:01:23.045123456Z".
 	AutoDeleteTime *string `json:"autoDeleteTime,omitempty" tf:"auto_delete_time,omitempty"`
 
+	// The time when cluster will be auto-stopped.
+	// A timestamp in RFC3339 UTC "Zulu" format, accurate to nanoseconds.
+	// Example: "2014-10-02T15:01:23.045123456Z".
+	AutoStopTime *string `json:"autoStopTime,omitempty" tf:"auto_stop_time,omitempty"`
+
 	// The duration to keep the cluster alive while idling
-	// (no jobs running). After this TTL, the cluster will be deleted. Valid range: [10m, 14d].
+	// (no jobs running). After this TTL, the cluster will be deleted. Valid range: [300s, 1209600s].
 	IdleDeleteTTL *string `json:"idleDeleteTtl,omitempty" tf:"idle_delete_ttl,omitempty"`
+
+	// The duration to keep the cluster alive while idling
+	// (no jobs running). After this TTL, the cluster will be stopped. Valid range: [10m, 14d].
+	IdleStopTTL *string `json:"idleStopTtl,omitempty" tf:"idle_stop_ttl,omitempty"`
 }
 
 type LifecycleConfigObservation struct {
@@ -1611,13 +2161,22 @@ type LifecycleConfigObservation struct {
 	// Example: "2014-10-02T15:01:23.045123456Z".
 	AutoDeleteTime *string `json:"autoDeleteTime,omitempty" tf:"auto_delete_time,omitempty"`
 
+	// The time when cluster will be auto-stopped.
+	// A timestamp in RFC3339 UTC "Zulu" format, accurate to nanoseconds.
+	// Example: "2014-10-02T15:01:23.045123456Z".
+	AutoStopTime *string `json:"autoStopTime,omitempty" tf:"auto_stop_time,omitempty"`
+
 	// The duration to keep the cluster alive while idling
-	// (no jobs running). After this TTL, the cluster will be deleted. Valid range: [10m, 14d].
+	// (no jobs running). After this TTL, the cluster will be deleted. Valid range: [300s, 1209600s].
 	IdleDeleteTTL *string `json:"idleDeleteTtl,omitempty" tf:"idle_delete_ttl,omitempty"`
 
 	// Time when the cluster became idle
 	// (most recent job finished) and became eligible for deletion due to idleness.
 	IdleStartTime *string `json:"idleStartTime,omitempty" tf:"idle_start_time,omitempty"`
+
+	// The duration to keep the cluster alive while idling
+	// (no jobs running). After this TTL, the cluster will be stopped. Valid range: [10m, 14d].
+	IdleStopTTL *string `json:"idleStopTtl,omitempty" tf:"idle_stop_ttl,omitempty"`
 }
 
 type LifecycleConfigParameters struct {
@@ -1628,10 +2187,21 @@ type LifecycleConfigParameters struct {
 	// +kubebuilder:validation:Optional
 	AutoDeleteTime *string `json:"autoDeleteTime,omitempty" tf:"auto_delete_time,omitempty"`
 
+	// The time when cluster will be auto-stopped.
+	// A timestamp in RFC3339 UTC "Zulu" format, accurate to nanoseconds.
+	// Example: "2014-10-02T15:01:23.045123456Z".
+	// +kubebuilder:validation:Optional
+	AutoStopTime *string `json:"autoStopTime,omitempty" tf:"auto_stop_time,omitempty"`
+
 	// The duration to keep the cluster alive while idling
-	// (no jobs running). After this TTL, the cluster will be deleted. Valid range: [10m, 14d].
+	// (no jobs running). After this TTL, the cluster will be deleted. Valid range: [300s, 1209600s].
 	// +kubebuilder:validation:Optional
 	IdleDeleteTTL *string `json:"idleDeleteTtl,omitempty" tf:"idle_delete_ttl,omitempty"`
+
+	// The duration to keep the cluster alive while idling
+	// (no jobs running). After this TTL, the cluster will be stopped. Valid range: [10m, 14d].
+	// +kubebuilder:validation:Optional
+	IdleStopTTL *string `json:"idleStopTtl,omitempty" tf:"idle_stop_ttl,omitempty"`
 }
 
 type MasterConfigAcceleratorsInitParameters struct {
@@ -1665,6 +2235,15 @@ type MasterConfigAcceleratorsParameters struct {
 
 type MasterConfigDiskConfigInitParameters struct {
 
+	// Attached disk configuration.
+	AttachedDiskConfig []AttachedDiskConfigInitParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
 	// smallest allowed disk size is 10GB. GCP will default to a predetermined
@@ -1689,6 +2268,15 @@ type MasterConfigDiskConfigInitParameters struct {
 
 type MasterConfigDiskConfigObservation struct {
 
+	// Attached disk configuration.
+	AttachedDiskConfig []AttachedDiskConfigObservation `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
 	// smallest allowed disk size is 10GB. GCP will default to a predetermined
@@ -1712,6 +2300,18 @@ type MasterConfigDiskConfigObservation struct {
 }
 
 type MasterConfigDiskConfigParameters struct {
+
+	// Attached disk configuration.
+	// +kubebuilder:validation:Optional
+	AttachedDiskConfig []AttachedDiskConfigParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
 
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
@@ -1751,6 +2351,9 @@ type MasterConfigInitParameters struct {
 	// for more information.
 	ImageURI *string `json:"imageUri,omitempty" tf:"image_uri,omitempty"`
 
+	// Instance flexibility Policy allowing a mixture of VM shapes.
+	InstanceFlexibilityPolicy *InstanceFlexibilityPolicyInitParameters `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
+
 	// The name of a Google Compute Engine machine type
 	// to create for the master. If not specified, GCP will default to a predetermined
 	// computed value (currently n1-standard-4).
@@ -1778,6 +2381,9 @@ type MasterConfigObservation struct {
 	// The URI for the image to use for this worker.  See the guide
 	// for more information.
 	ImageURI *string `json:"imageUri,omitempty" tf:"image_uri,omitempty"`
+
+	// Instance flexibility Policy allowing a mixture of VM shapes.
+	InstanceFlexibilityPolicy *InstanceFlexibilityPolicyObservation `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
 
 	// List of worker instance names which have been assigned
 	// to the cluster.
@@ -1813,6 +2419,10 @@ type MasterConfigParameters struct {
 	// for more information.
 	// +kubebuilder:validation:Optional
 	ImageURI *string `json:"imageUri,omitempty" tf:"image_uri,omitempty"`
+
+	// Instance flexibility Policy allowing a mixture of VM shapes.
+	// +kubebuilder:validation:Optional
+	InstanceFlexibilityPolicy *InstanceFlexibilityPolicyParameters `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
 
 	// The name of a Google Compute Engine machine type
 	// to create for the master. If not specified, GCP will default to a predetermined
@@ -1908,7 +2518,7 @@ type NodeGroupConfigInitParameters struct {
 	// The Compute Engine accelerator configuration for these instances. Can be specified multiple times.
 	Accelerators []AcceleratorsInitParameters `json:"accelerators,omitempty" tf:"accelerators,omitempty"`
 
-	// Disk Config
+	// Disk configuration to apply to the instances in this instance selection.
 	DiskConfig *DiskConfigInitParameters `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
 
 	// The name of a Compute Engine machine type.
@@ -1929,7 +2539,7 @@ type NodeGroupConfigObservation struct {
 	// The Compute Engine accelerator configuration for these instances. Can be specified multiple times.
 	Accelerators []AcceleratorsObservation `json:"accelerators,omitempty" tf:"accelerators,omitempty"`
 
-	// Disk Config
+	// Disk configuration to apply to the instances in this instance selection.
 	DiskConfig *DiskConfigObservation `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
 
 	// List of worker instance names which have been assigned
@@ -1955,7 +2565,7 @@ type NodeGroupConfigParameters struct {
 	// +kubebuilder:validation:Optional
 	Accelerators []AcceleratorsParameters `json:"accelerators,omitempty" tf:"accelerators,omitempty"`
 
-	// Disk Config
+	// Disk configuration to apply to the instances in this instance selection.
 	// +kubebuilder:validation:Optional
 	DiskConfig *DiskConfigParameters `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
 
@@ -2113,7 +2723,65 @@ type NodePoolTargetParameters struct {
 	Roles []*string `json:"roles" tf:"roles,omitempty"`
 }
 
+type PreemptibleWorkerConfigDiskConfigAttachedDiskConfigInitParameters struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type PreemptibleWorkerConfigDiskConfigAttachedDiskConfigObservation struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type PreemptibleWorkerConfigDiskConfigAttachedDiskConfigParameters struct {
+
+	// Size of the attached disk, specified in GB.
+	// +kubebuilder:validation:Optional
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	// +kubebuilder:validation:Optional
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
 type PreemptibleWorkerConfigDiskConfigInitParameters struct {
+
+	// Attached disk configuration.
+	AttachedDiskConfig []PreemptibleWorkerConfigDiskConfigAttachedDiskConfigInitParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
 
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
@@ -2139,6 +2807,15 @@ type PreemptibleWorkerConfigDiskConfigInitParameters struct {
 
 type PreemptibleWorkerConfigDiskConfigObservation struct {
 
+	// Attached disk configuration.
+	AttachedDiskConfig []PreemptibleWorkerConfigDiskConfigAttachedDiskConfigObservation `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
 	// smallest allowed disk size is 10GB. GCP will default to a predetermined
@@ -2162,6 +2839,18 @@ type PreemptibleWorkerConfigDiskConfigObservation struct {
 }
 
 type PreemptibleWorkerConfigDiskConfigParameters struct {
+
+	// Attached disk configuration.
+	// +kubebuilder:validation:Optional
+	AttachedDiskConfig []PreemptibleWorkerConfigDiskConfigAttachedDiskConfigParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
 
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
@@ -2195,7 +2884,7 @@ type PreemptibleWorkerConfigInitParameters struct {
 	DiskConfig *PreemptibleWorkerConfigDiskConfigInitParameters `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
 
 	// Instance flexibility Policy allowing a mixture of VM shapes and provisioning models.
-	InstanceFlexibilityPolicy *InstanceFlexibilityPolicyInitParameters `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
+	InstanceFlexibilityPolicy *PreemptibleWorkerConfigInstanceFlexibilityPolicyInitParameters `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
 
 	// Specifies the number of preemptible nodes to create.
 	// Defaults to 0.
@@ -2206,13 +2895,44 @@ type PreemptibleWorkerConfigInitParameters struct {
 	Preemptibility *string `json:"preemptibility,omitempty" tf:"preemptibility,omitempty"`
 }
 
+type PreemptibleWorkerConfigInstanceFlexibilityPolicyInitParameters struct {
+
+	// List of instance selection options that the group will use when creating new VMs.
+	InstanceSelectionList []InstanceFlexibilityPolicyInstanceSelectionListInitParameters `json:"instanceSelectionList,omitempty" tf:"instance_selection_list,omitempty"`
+
+	// Defines how the Group selects the provisioning model to ensure required reliability.
+	ProvisioningModelMix *ProvisioningModelMixInitParameters `json:"provisioningModelMix,omitempty" tf:"provisioning_model_mix,omitempty"`
+}
+
+type PreemptibleWorkerConfigInstanceFlexibilityPolicyObservation struct {
+
+	// List of instance selection options that the group will use when creating new VMs.
+	InstanceSelectionList []InstanceFlexibilityPolicyInstanceSelectionListObservation `json:"instanceSelectionList,omitempty" tf:"instance_selection_list,omitempty"`
+
+	InstanceSelectionResults []InstanceFlexibilityPolicyInstanceSelectionResultsObservation `json:"instanceSelectionResults,omitempty" tf:"instance_selection_results,omitempty"`
+
+	// Defines how the Group selects the provisioning model to ensure required reliability.
+	ProvisioningModelMix *ProvisioningModelMixObservation `json:"provisioningModelMix,omitempty" tf:"provisioning_model_mix,omitempty"`
+}
+
+type PreemptibleWorkerConfigInstanceFlexibilityPolicyParameters struct {
+
+	// List of instance selection options that the group will use when creating new VMs.
+	// +kubebuilder:validation:Optional
+	InstanceSelectionList []InstanceFlexibilityPolicyInstanceSelectionListParameters `json:"instanceSelectionList,omitempty" tf:"instance_selection_list,omitempty"`
+
+	// Defines how the Group selects the provisioning model to ensure required reliability.
+	// +kubebuilder:validation:Optional
+	ProvisioningModelMix *ProvisioningModelMixParameters `json:"provisioningModelMix,omitempty" tf:"provisioning_model_mix,omitempty"`
+}
+
 type PreemptibleWorkerConfigObservation struct {
 
 	// Disk Config
 	DiskConfig *PreemptibleWorkerConfigDiskConfigObservation `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
 
 	// Instance flexibility Policy allowing a mixture of VM shapes and provisioning models.
-	InstanceFlexibilityPolicy *InstanceFlexibilityPolicyObservation `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
+	InstanceFlexibilityPolicy *PreemptibleWorkerConfigInstanceFlexibilityPolicyObservation `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
 
 	// List of worker instance names which have been assigned
 	// to the cluster.
@@ -2235,7 +2955,7 @@ type PreemptibleWorkerConfigParameters struct {
 
 	// Instance flexibility Policy allowing a mixture of VM shapes and provisioning models.
 	// +kubebuilder:validation:Optional
-	InstanceFlexibilityPolicy *InstanceFlexibilityPolicyParameters `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
+	InstanceFlexibilityPolicy *PreemptibleWorkerConfigInstanceFlexibilityPolicyParameters `json:"instanceFlexibilityPolicy,omitempty" tf:"instance_flexibility_policy,omitempty"`
 
 	// Specifies the number of preemptible nodes to create.
 	// Defaults to 0.
@@ -2574,7 +3294,65 @@ type WorkerConfigAcceleratorsParameters struct {
 	AcceleratorType *string `json:"acceleratorType" tf:"accelerator_type,omitempty"`
 }
 
+type WorkerConfigDiskConfigAttachedDiskConfigInitParameters struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type WorkerConfigDiskConfigAttachedDiskConfigObservation struct {
+
+	// Size of the attached disk, specified in GB.
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
+type WorkerConfigDiskConfigAttachedDiskConfigParameters struct {
+
+	// Size of the attached disk, specified in GB.
+	// +kubebuilder:validation:Optional
+	DiskSizeGb *float64 `json:"diskSizeGb,omitempty" tf:"disk_size_gb,omitempty"`
+
+	// The disk type of the attached disk. Such as "pd-ssd" or "pd-standard".
+	// +kubebuilder:validation:Optional
+	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedIops *float64 `json:"provisionedIops,omitempty" tf:"provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk.
+	// +kubebuilder:validation:Optional
+	ProvisionedThroughput *float64 `json:"provisionedThroughput,omitempty" tf:"provisioned_throughput,omitempty"`
+}
+
 type WorkerConfigDiskConfigInitParameters struct {
+
+	// Attached disk configuration.
+	AttachedDiskConfig []WorkerConfigDiskConfigAttachedDiskConfigInitParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
 
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
@@ -2600,6 +3378,15 @@ type WorkerConfigDiskConfigInitParameters struct {
 
 type WorkerConfigDiskConfigObservation struct {
 
+	// Attached disk configuration.
+	AttachedDiskConfig []WorkerConfigDiskConfigAttachedDiskConfigObservation `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
 	// smallest allowed disk size is 10GB. GCP will default to a predetermined
@@ -2624,6 +3411,18 @@ type WorkerConfigDiskConfigObservation struct {
 
 type WorkerConfigDiskConfigParameters struct {
 
+	// Attached disk configuration.
+	// +kubebuilder:validation:Optional
+	AttachedDiskConfig []WorkerConfigDiskConfigAttachedDiskConfigParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
 	// Size of the primary disk attached to each node, specified
 	// in GB. The primary disk contains the boot volume and system libraries, and the
 	// smallest allowed disk size is 10GB. GCP will default to a predetermined
@@ -2650,10 +3449,190 @@ type WorkerConfigDiskConfigParameters struct {
 	NumLocalSsds *float64 `json:"numLocalSsds,omitempty" tf:"num_local_ssds,omitempty"`
 }
 
+type WorkerConfigInstanceFlexibilityPolicyInitParameters struct {
+
+	// List of instance selection options that the group will use when creating new VMs.
+	InstanceSelectionList []WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListInitParameters `json:"instanceSelectionList,omitempty" tf:"instance_selection_list,omitempty"`
+}
+
+type WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListDiskConfigInitParameters struct {
+
+	// Attached disk configuration.
+	AttachedDiskConfig []InstanceFlexibilityPolicyInstanceSelectionListDiskConfigAttachedDiskConfigInitParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
+	// Size of the primary disk attached to each node, specified
+	// in GB. The primary disk contains the boot volume and system libraries, and the
+	// smallest allowed disk size is 10GB. GCP will default to a predetermined
+	// computed value if not set (currently 500GB). Note: If SSDs are not
+	// attached, it also contains the HDFS data blocks and Hadoop working directories.
+	BootDiskSizeGb *float64 `json:"bootDiskSizeGb,omitempty" tf:"boot_disk_size_gb,omitempty"`
+
+	// The disk type of the primary disk attached to each node.
+	// One of "pd-ssd" or "pd-standard". Defaults to "pd-standard".
+	BootDiskType *string `json:"bootDiskType,omitempty" tf:"boot_disk_type,omitempty"`
+
+	// Optional. Interface type of local SSDs (default is "scsi").
+	// Valid values: "scsi" (Small Computer System Interface), "nvme" (Non-Volatile
+	// Memory Express). See
+	// local SSD performance.
+	LocalSsdInterface *string `json:"localSsdInterface,omitempty" tf:"local_ssd_interface,omitempty"`
+
+	// The amount of local SSD disks that will be
+	// attached to each master cluster node. Defaults to 0.
+	NumLocalSsds *float64 `json:"numLocalSsds,omitempty" tf:"num_local_ssds,omitempty"`
+}
+
+type WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListDiskConfigObservation struct {
+
+	// Attached disk configuration.
+	AttachedDiskConfig []InstanceFlexibilityPolicyInstanceSelectionListDiskConfigAttachedDiskConfigObservation `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
+	// Size of the primary disk attached to each node, specified
+	// in GB. The primary disk contains the boot volume and system libraries, and the
+	// smallest allowed disk size is 10GB. GCP will default to a predetermined
+	// computed value if not set (currently 500GB). Note: If SSDs are not
+	// attached, it also contains the HDFS data blocks and Hadoop working directories.
+	BootDiskSizeGb *float64 `json:"bootDiskSizeGb,omitempty" tf:"boot_disk_size_gb,omitempty"`
+
+	// The disk type of the primary disk attached to each node.
+	// One of "pd-ssd" or "pd-standard". Defaults to "pd-standard".
+	BootDiskType *string `json:"bootDiskType,omitempty" tf:"boot_disk_type,omitempty"`
+
+	// Optional. Interface type of local SSDs (default is "scsi").
+	// Valid values: "scsi" (Small Computer System Interface), "nvme" (Non-Volatile
+	// Memory Express). See
+	// local SSD performance.
+	LocalSsdInterface *string `json:"localSsdInterface,omitempty" tf:"local_ssd_interface,omitempty"`
+
+	// The amount of local SSD disks that will be
+	// attached to each master cluster node. Defaults to 0.
+	NumLocalSsds *float64 `json:"numLocalSsds,omitempty" tf:"num_local_ssds,omitempty"`
+}
+
+type WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListDiskConfigParameters struct {
+
+	// Attached disk configuration.
+	// +kubebuilder:validation:Optional
+	AttachedDiskConfig []InstanceFlexibilityPolicyInstanceSelectionListDiskConfigAttachedDiskConfigParameters `json:"attachedDiskConfig,omitempty" tf:"attached_disk_config,omitempty"`
+
+	// Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedIops *float64 `json:"bootDiskProvisionedIops,omitempty" tf:"boot_disk_provisioned_iops,omitempty"`
+
+	// Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle.
+	// +kubebuilder:validation:Optional
+	BootDiskProvisionedThroughput *float64 `json:"bootDiskProvisionedThroughput,omitempty" tf:"boot_disk_provisioned_throughput,omitempty"`
+
+	// Size of the primary disk attached to each node, specified
+	// in GB. The primary disk contains the boot volume and system libraries, and the
+	// smallest allowed disk size is 10GB. GCP will default to a predetermined
+	// computed value if not set (currently 500GB). Note: If SSDs are not
+	// attached, it also contains the HDFS data blocks and Hadoop working directories.
+	// +kubebuilder:validation:Optional
+	BootDiskSizeGb *float64 `json:"bootDiskSizeGb,omitempty" tf:"boot_disk_size_gb,omitempty"`
+
+	// The disk type of the primary disk attached to each node.
+	// One of "pd-ssd" or "pd-standard". Defaults to "pd-standard".
+	// +kubebuilder:validation:Optional
+	BootDiskType *string `json:"bootDiskType,omitempty" tf:"boot_disk_type,omitempty"`
+
+	// Optional. Interface type of local SSDs (default is "scsi").
+	// Valid values: "scsi" (Small Computer System Interface), "nvme" (Non-Volatile
+	// Memory Express). See
+	// local SSD performance.
+	// +kubebuilder:validation:Optional
+	LocalSsdInterface *string `json:"localSsdInterface,omitempty" tf:"local_ssd_interface,omitempty"`
+
+	// The amount of local SSD disks that will be
+	// attached to each master cluster node. Defaults to 0.
+	// +kubebuilder:validation:Optional
+	NumLocalSsds *float64 `json:"numLocalSsds,omitempty" tf:"num_local_ssds,omitempty"`
+}
+
+type WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListInitParameters struct {
+
+	// Disk configuration to apply to the instances in this instance selection.
+	DiskConfig *WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListDiskConfigInitParameters `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
+
+	// Full machine-type names, e.g. "n1-standard-16".
+	MachineTypes []*string `json:"machineTypes,omitempty" tf:"machine_types,omitempty"`
+
+	// Preference of this instance selection. A lower number means higher preference. Dataproc will first try to create a VM based on the machine-type with priority rank and fallback to next rank based on availability. Machine types and instance selections with the same priority have the same preference.
+	Rank *float64 `json:"rank,omitempty" tf:"rank,omitempty"`
+}
+
+type WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListObservation struct {
+
+	// Disk configuration to apply to the instances in this instance selection.
+	DiskConfig *WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListDiskConfigObservation `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
+
+	// Full machine-type names, e.g. "n1-standard-16".
+	MachineTypes []*string `json:"machineTypes,omitempty" tf:"machine_types,omitempty"`
+
+	// Preference of this instance selection. A lower number means higher preference. Dataproc will first try to create a VM based on the machine-type with priority rank and fallback to next rank based on availability. Machine types and instance selections with the same priority have the same preference.
+	Rank *float64 `json:"rank,omitempty" tf:"rank,omitempty"`
+}
+
+type WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListParameters struct {
+
+	// Disk configuration to apply to the instances in this instance selection.
+	// +kubebuilder:validation:Optional
+	DiskConfig *WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListDiskConfigParameters `json:"diskConfig,omitempty" tf:"disk_config,omitempty"`
+
+	// Full machine-type names, e.g. "n1-standard-16".
+	// +kubebuilder:validation:Optional
+	MachineTypes []*string `json:"machineTypes,omitempty" tf:"machine_types,omitempty"`
+
+	// Preference of this instance selection. A lower number means higher preference. Dataproc will first try to create a VM based on the machine-type with priority rank and fallback to next rank based on availability. Machine types and instance selections with the same priority have the same preference.
+	// +kubebuilder:validation:Optional
+	Rank *float64 `json:"rank,omitempty" tf:"rank,omitempty"`
+}
+
+type WorkerConfigInstanceFlexibilityPolicyInstanceSelectionResultsInitParameters struct {
+}
+
+type WorkerConfigInstanceFlexibilityPolicyInstanceSelectionResultsObservation struct {
+
+	// The name of a Compute Engine machine type.
+	MachineType *string `json:"machineType,omitempty" tf:"machine_type,omitempty"`
+
+	VMCount *float64 `json:"vmCount,omitempty" tf:"vm_count,omitempty"`
+}
+
+type WorkerConfigInstanceFlexibilityPolicyInstanceSelectionResultsParameters struct {
+}
+
+type WorkerConfigInstanceFlexibilityPolicyObservation struct {
+
+	// List of instance selection options that the group will use when creating new VMs.
+	InstanceSelectionList []WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListObservation `json:"instanceSelectionList,omitempty" tf:"instance_selection_list,omitempty"`
+
+	InstanceSelectionResults []WorkerConfigInstanceFlexibilityPolicyInstanceSelectionResultsObservation `json:"instanceSelectionResults,omitempty" tf:"instance_selection_results,omitempty"`
+}
+
+type WorkerConfigInstanceFlexibilityPolicyParameters struct {
+
+	// List of instance selection options that the group will use when creating new VMs.
+	// +kubebuilder:validation:Optional
+	InstanceSelectionList []WorkerConfigInstanceFlexibilityPolicyInstanceSelectionListParameters `json:"instanceSelectionList,omitempty" tf:"instance_selection_list,omitempty"`
+}
+
 // ClusterSpec defines the desired state of Cluster
 type ClusterSpec struct {
-	v1.ResourceSpec `json:",inline"`
-	ForProvider     ClusterParameters `json:"forProvider"`
+	v2.ClusterManagedResourceSpec `json:",inline"`
+	ForProvider                   ClusterParameters `json:"forProvider"`
 	// THIS IS A BETA FIELD. It will be honored
 	// unless the Management Policies feature flag is disabled.
 	// InitProvider holds the same fields as ForProvider, with the exception
@@ -2669,12 +3648,13 @@ type ClusterSpec struct {
 
 // ClusterStatus defines the observed state of Cluster.
 type ClusterStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        ClusterObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               ClusterObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +kubebuilder:storageversion
 
 // Cluster is the Schema for the Clusters API. Manages a Cloud Dataproc cluster resource.
 // +kubebuilder:printcolumn:name="SYNCED",type="string",JSONPath=".status.conditions[?(@.type=='Synced')].status"

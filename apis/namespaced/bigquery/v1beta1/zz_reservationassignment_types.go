@@ -10,8 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
-	v2 "github.com/crossplane/crossplane-runtime/v2/apis/common/v2"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type ReservationAssignmentInitParameters struct {
@@ -25,6 +24,9 @@ type ReservationAssignmentInitParameters struct {
 	// The location for the resource
 	Location *string `json:"location,omitempty" tf:"location,omitempty"`
 
+	// Optional. Represents the principal for this assignment. If not empty, jobs run by this principal will utilize the associated reservation. Otherwise, jobs will fall back to using the reservation assigned to the project, folder, or organization (in that order). If no reservation is assigned at any of these levels, on-demand capacity will be used. The supported formats are:
+	Principal *string `json:"principal,omitempty" tf:"principal,omitempty"`
+
 	// The ID of the project in which the resource belongs.
 	// If it is not provided, the provider project is used.
 	Project *string `json:"project,omitempty" tf:"project,omitempty"`
@@ -34,6 +36,10 @@ type ReservationAssignmentObservation struct {
 
 	// The resource which will use the reservation. E.g. projects/myproject, folders/123, organizations/456.
 	Assignee *string `json:"assignee,omitempty" tf:"assignee,omitempty"`
+
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
 
 	// an identifier for the resource with format projects/{{project}}/locations/{{location}}/reservations/{{reservation}}/assignments/{{name}}
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
@@ -46,6 +52,9 @@ type ReservationAssignmentObservation struct {
 
 	// Output only. The resource name of the assignment.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// Optional. Represents the principal for this assignment. If not empty, jobs run by this principal will utilize the associated reservation. Otherwise, jobs will fall back to using the reservation assigned to the project, folder, or organization (in that order). If no reservation is assigned at any of these levels, on-demand capacity will be used. The supported formats are:
+	Principal *string `json:"principal,omitempty" tf:"principal,omitempty"`
 
 	// The ID of the project in which the resource belongs.
 	// If it is not provided, the provider project is used.
@@ -73,24 +82,28 @@ type ReservationAssignmentParameters struct {
 	// +kubebuilder:validation:Optional
 	Location *string `json:"location,omitempty" tf:"location,omitempty"`
 
+	// Optional. Represents the principal for this assignment. If not empty, jobs run by this principal will utilize the associated reservation. Otherwise, jobs will fall back to using the reservation assigned to the project, folder, or organization (in that order). If no reservation is assigned at any of these levels, on-demand capacity will be used. The supported formats are:
+	// +kubebuilder:validation:Optional
+	Principal *string `json:"principal,omitempty" tf:"principal,omitempty"`
+
 	// The ID of the project in which the resource belongs.
 	// If it is not provided, the provider project is used.
 	// +kubebuilder:validation:Optional
 	Project *string `json:"project,omitempty" tf:"project,omitempty"`
 
 	// The reservation for the resource
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/bigquery/v1beta1.Reservation
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/bigquery/v1beta1.Reservation
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	Reservation *string `json:"reservation,omitempty" tf:"reservation,omitempty"`
 
 	// Reference to a Reservation in bigquery to populate reservation.
 	// +kubebuilder:validation:Optional
-	ReservationRef *v1.NamespacedReference `json:"reservationRef,omitempty" tf:"-"`
+	ReservationRef *v2.NamespacedReference `json:"reservationRef,omitempty" tf:"-"`
 
 	// Selector for a Reservation in bigquery to populate reservation.
 	// +kubebuilder:validation:Optional
-	ReservationSelector *v1.NamespacedSelector `json:"reservationSelector,omitempty" tf:"-"`
+	ReservationSelector *v2.NamespacedSelector `json:"reservationSelector,omitempty" tf:"-"`
 }
 
 // ReservationAssignmentSpec defines the desired state of ReservationAssignment
@@ -112,8 +125,8 @@ type ReservationAssignmentSpec struct {
 
 // ReservationAssignmentStatus defines the observed state of ReservationAssignment.
 type ReservationAssignmentStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        ReservationAssignmentObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               ReservationAssignmentObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true

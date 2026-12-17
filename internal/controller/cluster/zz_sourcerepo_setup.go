@@ -9,8 +9,8 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	repository "github.com/upbound/provider-gcp/v2/internal/controller/cluster/sourcerepo/repository"
-	repositoryiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/sourcerepo/repositoryiammember"
+	repository "github.com/upbound/provider-gcp/v3/internal/controller/cluster/sourcerepo/repository"
+	repositoryiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/sourcerepo/repositoryiammember"
 )
 
 // Setup_sourcerepo creates all controllers with the supplied logger and adds them to
@@ -35,6 +35,19 @@ func SetupGated_sourcerepo(mgr ctrl.Manager, o controller.Options) error {
 		repositoryiammember.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_sourcerepo registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_sourcerepo(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		repository.SetupWebhookWithManager,
+		repositoryiammember.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

@@ -11,12 +11,11 @@ import (
 	reference "github.com/crossplane/crossplane-runtime/v2/pkg/reference"
 	xpresource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 	errors "github.com/pkg/errors"
-	common "github.com/upbound/provider-gcp/v2/config/cluster/common"
-	apisresolver "github.com/upbound/provider-gcp/v2/internal/apis"
+	apisresolver "github.com/upbound/provider-gcp/v3/internal/apis"
 	client "sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-func (mg *Database) ResolveReferences( // ResolveReferences of this Database.
+func (mg *BackupSchedule) ResolveReferences( // ResolveReferences of this BackupSchedule.
 	ctx context.Context, c client.Reader) error {
 	var m xpresource.Managed
 	var l xpresource.ManagedList
@@ -25,7 +24,27 @@ func (mg *Database) ResolveReferences( // ResolveReferences of this Database.
 	var rsp reference.ResolutionResponse
 	var err error
 	{
-		m, l, err = apisresolver.GetManagedResource("spanner.gcp.upbound.io", "v1beta1", "Instance", "InstanceList")
+		m, l, err = apisresolver.GetManagedResource("spanner.gcp.upbound.io", "v1beta2", "Database", "DatabaseList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Database),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.DatabaseRef,
+			Selector:     mg.Spec.ForProvider.DatabaseSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.Database")
+	}
+	mg.Spec.ForProvider.Database = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.DatabaseRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("spanner.gcp.upbound.io", "v1beta2", "Instance", "InstanceList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
@@ -44,150 +63,6 @@ func (mg *Database) ResolveReferences( // ResolveReferences of this Database.
 	}
 	mg.Spec.ForProvider.Instance = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.InstanceRef = rsp.ResolvedReference
-
-	return nil
-}
-
-// ResolveReferences of this DatabaseIAMMember.
-func (mg *DatabaseIAMMember) ResolveReferences(ctx context.Context, c client.Reader) error {
-	var m xpresource.Managed
-	var l xpresource.ManagedList
-	r := reference.NewAPIResolver(c, mg)
-
-	var rsp reference.ResolutionResponse
-	var err error
-	{
-		m, l, err = apisresolver.GetManagedResource("spanner.gcp.upbound.io", "v1beta1", "Database", "DatabaseList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Database),
-			Extract:      common.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.ForProvider.DatabaseRef,
-			Selector:     mg.Spec.ForProvider.DatabaseSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.ForProvider.Database")
-	}
-	mg.Spec.ForProvider.Database = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.ForProvider.DatabaseRef = rsp.ResolvedReference
-	{
-		m, l, err = apisresolver.GetManagedResource("spanner.gcp.upbound.io", "v1beta1", "Instance", "InstanceList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Instance),
-			Extract:      common.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.ForProvider.InstanceRef,
-			Selector:     mg.Spec.ForProvider.InstanceSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.ForProvider.Instance")
-	}
-	mg.Spec.ForProvider.Instance = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.ForProvider.InstanceRef = rsp.ResolvedReference
-	{
-		m, l, err = apisresolver.GetManagedResource("spanner.gcp.upbound.io", "v1beta1", "Database", "DatabaseList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Database),
-			Extract:      common.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.InitProvider.DatabaseRef,
-			Selector:     mg.Spec.InitProvider.DatabaseSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.InitProvider.Database")
-	}
-	mg.Spec.InitProvider.Database = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.InitProvider.DatabaseRef = rsp.ResolvedReference
-	{
-		m, l, err = apisresolver.GetManagedResource("spanner.gcp.upbound.io", "v1beta1", "Instance", "InstanceList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Instance),
-			Extract:      common.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.InitProvider.InstanceRef,
-			Selector:     mg.Spec.InitProvider.InstanceSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.InitProvider.Instance")
-	}
-	mg.Spec.InitProvider.Instance = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.InitProvider.InstanceRef = rsp.ResolvedReference
-
-	return nil
-}
-
-// ResolveReferences of this InstanceIAMMember.
-func (mg *InstanceIAMMember) ResolveReferences(ctx context.Context, c client.Reader) error {
-	var m xpresource.Managed
-	var l xpresource.ManagedList
-	r := reference.NewAPIResolver(c, mg)
-
-	var rsp reference.ResolutionResponse
-	var err error
-	{
-		m, l, err = apisresolver.GetManagedResource("spanner.gcp.upbound.io", "v1beta1", "Instance", "InstanceList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Instance),
-			Extract:      common.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.ForProvider.InstanceRef,
-			Selector:     mg.Spec.ForProvider.InstanceSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.ForProvider.Instance")
-	}
-	mg.Spec.ForProvider.Instance = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.ForProvider.InstanceRef = rsp.ResolvedReference
-	{
-		m, l, err = apisresolver.GetManagedResource("spanner.gcp.upbound.io", "v1beta1", "Instance", "InstanceList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Instance),
-			Extract:      common.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.InitProvider.InstanceRef,
-			Selector:     mg.Spec.InitProvider.InstanceSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.InitProvider.Instance")
-	}
-	mg.Spec.InitProvider.Instance = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.InitProvider.InstanceRef = rsp.ResolvedReference
 
 	return nil
 }

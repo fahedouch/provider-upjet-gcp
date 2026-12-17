@@ -9,9 +9,9 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	cluster "github.com/upbound/provider-gcp/v2/internal/controller/cluster/container/cluster"
-	nodepool "github.com/upbound/provider-gcp/v2/internal/controller/cluster/container/nodepool"
-	registry "github.com/upbound/provider-gcp/v2/internal/controller/cluster/container/registry"
+	cluster "github.com/upbound/provider-gcp/v3/internal/controller/cluster/container/cluster"
+	nodepool "github.com/upbound/provider-gcp/v3/internal/controller/cluster/container/nodepool"
+	registry "github.com/upbound/provider-gcp/v3/internal/controller/cluster/container/registry"
 )
 
 // Setup_container creates all controllers with the supplied logger and adds them to
@@ -38,6 +38,20 @@ func SetupGated_container(mgr ctrl.Manager, o controller.Options) error {
 		registry.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_container registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_container(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		cluster.SetupWebhookWithManager,
+		nodepool.SetupWebhookWithManager,
+		registry.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

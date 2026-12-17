@@ -9,8 +9,8 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	ospolicyassignment "github.com/upbound/provider-gcp/v2/internal/controller/cluster/osconfig/ospolicyassignment"
-	patchdeployment "github.com/upbound/provider-gcp/v2/internal/controller/cluster/osconfig/patchdeployment"
+	ospolicyassignment "github.com/upbound/provider-gcp/v3/internal/controller/cluster/osconfig/ospolicyassignment"
+	patchdeployment "github.com/upbound/provider-gcp/v3/internal/controller/cluster/osconfig/patchdeployment"
 )
 
 // Setup_osconfig creates all controllers with the supplied logger and adds them to
@@ -35,6 +35,19 @@ func SetupGated_osconfig(mgr ctrl.Manager, o controller.Options) error {
 		patchdeployment.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_osconfig registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_osconfig(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		ospolicyassignment.SetupWebhookWithManager,
+		patchdeployment.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

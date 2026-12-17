@@ -23,9 +23,10 @@ spec:
       matchLabels:
         testing.upbound.io/example-name: instance
 
+
 ---
 
-apiVersion: filestore.gcp.upbound.io/v1beta1
+apiVersion: filestore.gcp.upbound.io/v1beta2
 kind: Instance
 metadata:
   annotations:
@@ -36,7 +37,7 @@ metadata:
 spec:
   forProvider:
     fileShares:
-    - capacityGb: 2560
+      capacityGb: 2560
       name: share2
     location: us-central1-b
     networks:

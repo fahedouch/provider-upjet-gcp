@@ -17,9 +17,10 @@ spec:
         testing.upbound.io/example-name: target-instance
     zone: us-central1-a
 
+
 ---
 
-apiVersion: compute.gcp.upbound.io/v1beta1
+apiVersion: compute.gcp.upbound.io/v1beta2
 kind: Instance
 metadata:
   annotations:
@@ -30,8 +31,8 @@ metadata:
 spec:
   forProvider:
     bootDisk:
-    - initializeParams:
-      - image: debian-cloud/debian-11
+      initializeParams:
+        image: debian-cloud/debian-13
     machineType: e2-medium
     networkInterface:
     - network: default

@@ -20,9 +20,10 @@ spec:
         matchLabels:
           testing.upbound.io/example-name: myapp_v1
 
+
 ---
 
-apiVersion: appengine.gcp.upbound.io/v1beta1
+apiVersion: appengine.gcp.upbound.io/v1beta2
 kind: StandardAppVersion
 metadata:
   annotations:
@@ -33,22 +34,23 @@ metadata:
 spec:
   forProvider:
     automaticScaling:
-      - maxConcurrentRequests: 10
-        standardSchedulerSettings:
-          - maxInstances: 1
+      maxConcurrentRequests: 10
+      standardSchedulerSettings:
+        maxInstances: 1
     deleteServiceOnDestroy: true
     deployment:
-      - files:
-          - sourceUrl: https://storage.googleapis.com/${bucket.name}/${bucket-object.name}
-            name: bucket-object
+      files:
+        - sourceUrl: https://storage.googleapis.com/${bucket.name}/${bucket-object.name}
+          name: bucket-object
     entrypoint:
-      - shell: node ./app.js
+      shell: node ./app.js
     runtime: nodejs10
     service: default
 
+
 ---
 
-apiVersion: storage.gcp.upbound.io/v1beta1
+apiVersion: storage.gcp.upbound.io/v1beta2
 kind: BucketObject
 metadata:
   annotations:
@@ -65,9 +67,10 @@ spec:
     content: "Upbound!"
     contentType: text/plain
 
+
 ---
 
-apiVersion: storage.gcp.upbound.io/v1beta1
+apiVersion: storage.gcp.upbound.io/v1beta3
 kind: Bucket
 metadata:
   annotations:
@@ -93,5 +96,5 @@ spec:
     location: US
     uniformBucketLevelAccess: false
     website:
-      - mainPageSuffix: index.html
-        notFoundPage: 404.html
+      mainPageSuffix: index.html
+      notFoundPage: 404.html

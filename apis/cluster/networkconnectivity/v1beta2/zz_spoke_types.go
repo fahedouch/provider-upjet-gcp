@@ -10,8 +10,66 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
+
+type GatewayInitParameters struct {
+
+	// the capacity of the gateway spoke, in Gbps.
+	// Possible values are: CAPACITY_1_GBPS, CAPACITY_10_GBPS, CAPACITY_100_GBPS.
+	Capacity *string `json:"capacity,omitempty" tf:"capacity,omitempty"`
+
+	// A list of IP ranges that are reserved for this gateway's internal infrastructure.
+	// Structure is documented below.
+	IPRangeReservations []IPRangeReservationsInitParameters `json:"ipRangeReservations,omitempty" tf:"ip_range_reservations,omitempty"`
+}
+
+type GatewayObservation struct {
+
+	// the capacity of the gateway spoke, in Gbps.
+	// Possible values are: CAPACITY_1_GBPS, CAPACITY_10_GBPS, CAPACITY_100_GBPS.
+	Capacity *string `json:"capacity,omitempty" tf:"capacity,omitempty"`
+
+	// A list of IP ranges that are reserved for this gateway's internal infrastructure.
+	// Structure is documented below.
+	IPRangeReservations []IPRangeReservationsObservation `json:"ipRangeReservations,omitempty" tf:"ip_range_reservations,omitempty"`
+
+	// (Output)
+	// Set of Cloud Routers that are attached to this NCC-GW
+	Routers []*string `json:"routers,omitempty" tf:"routers,omitempty"`
+}
+
+type GatewayParameters struct {
+
+	// the capacity of the gateway spoke, in Gbps.
+	// Possible values are: CAPACITY_1_GBPS, CAPACITY_10_GBPS, CAPACITY_100_GBPS.
+	// +kubebuilder:validation:Optional
+	Capacity *string `json:"capacity" tf:"capacity,omitempty"`
+
+	// A list of IP ranges that are reserved for this gateway's internal infrastructure.
+	// Structure is documented below.
+	// +kubebuilder:validation:Optional
+	IPRangeReservations []IPRangeReservationsParameters `json:"ipRangeReservations" tf:"ip_range_reservations,omitempty"`
+}
+
+type IPRangeReservationsInitParameters struct {
+
+	// A block of IP address ranges used to allocate supporting infrastructure for this gateway—for example, 10.1.2.0/23. The IP address block must be a /23 range. This IP address block must not overlap with subnets in any spoke or peer network that the gateway can communicate with.
+	IPRange *string `json:"ipRange,omitempty" tf:"ip_range,omitempty"`
+}
+
+type IPRangeReservationsObservation struct {
+
+	// A block of IP address ranges used to allocate supporting infrastructure for this gateway—for example, 10.1.2.0/23. The IP address block must be a /23 range. This IP address block must not overlap with subnets in any spoke or peer network that the gateway can communicate with.
+	IPRange *string `json:"ipRange,omitempty" tf:"ip_range,omitempty"`
+}
+
+type IPRangeReservationsParameters struct {
+
+	// A block of IP address ranges used to allocate supporting infrastructure for this gateway—for example, 10.1.2.0/23. The IP address block must be a /23 range. This IP address block must not overlap with subnets in any spoke or peer network that the gateway can communicate with.
+	// +kubebuilder:validation:Optional
+	IPRange *string `json:"ipRange" tf:"ip_range,omitempty"`
+}
 
 type InstancesInitParameters struct {
 
@@ -19,17 +77,17 @@ type InstancesInitParameters struct {
 	IPAddress *string `json:"ipAddress,omitempty" tf:"ip_address,omitempty"`
 
 	// The URI of the virtual machine resource
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta2.Instance
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta2.Instance
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("self_link",true)
 	VirtualMachine *string `json:"virtualMachine,omitempty" tf:"virtual_machine,omitempty"`
 
 	// Reference to a Instance in compute to populate virtualMachine.
 	// +kubebuilder:validation:Optional
-	VirtualMachineRef *v1.Reference `json:"virtualMachineRef,omitempty" tf:"-"`
+	VirtualMachineRef *v2.Reference `json:"virtualMachineRef,omitempty" tf:"-"`
 
 	// Selector for a Instance in compute to populate virtualMachine.
 	// +kubebuilder:validation:Optional
-	VirtualMachineSelector *v1.Selector `json:"virtualMachineSelector,omitempty" tf:"-"`
+	VirtualMachineSelector *v2.Selector `json:"virtualMachineSelector,omitempty" tf:"-"`
 }
 
 type InstancesObservation struct {
@@ -48,47 +106,65 @@ type InstancesParameters struct {
 	IPAddress *string `json:"ipAddress" tf:"ip_address,omitempty"`
 
 	// The URI of the virtual machine resource
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta2.Instance
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta2.Instance
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("self_link",true)
 	// +kubebuilder:validation:Optional
 	VirtualMachine *string `json:"virtualMachine,omitempty" tf:"virtual_machine,omitempty"`
 
 	// Reference to a Instance in compute to populate virtualMachine.
 	// +kubebuilder:validation:Optional
-	VirtualMachineRef *v1.Reference `json:"virtualMachineRef,omitempty" tf:"-"`
+	VirtualMachineRef *v2.Reference `json:"virtualMachineRef,omitempty" tf:"-"`
 
 	// Selector for a Instance in compute to populate virtualMachine.
 	// +kubebuilder:validation:Optional
-	VirtualMachineSelector *v1.Selector `json:"virtualMachineSelector,omitempty" tf:"-"`
+	VirtualMachineSelector *v2.Selector `json:"virtualMachineSelector,omitempty" tf:"-"`
 }
 
 type LinkedInterconnectAttachmentsInitParameters struct {
 
-	// IP ranges allowed to be included during import from hub (does not control transit connectivity).
-	// The only allowed value for now is "ALL_IPV4_RANGES".
+	// Dynamic routes overlapped/encompassed by exclude export ranges are excluded during export to hub.
+	ExcludeExportRanges []*string `json:"excludeExportRanges,omitempty" tf:"exclude_export_ranges,omitempty"`
+
+	// Hub routes overlapped/encompassed by exclude import ranges are excluded during import from hub.
+	ExcludeImportRanges []*string `json:"excludeImportRanges,omitempty" tf:"exclude_import_ranges,omitempty"`
+
+	// Dynamic routes fully encompassed by include export ranges are included during export to hub.
+	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
+
+	// Hub routes fully encompassed by include import ranges are included during import from hub.
+	// "ALL_IPV4_RANGES" or IPv4 CIDR ranges are allowed.
 	IncludeImportRanges []*string `json:"includeImportRanges,omitempty" tf:"include_import_ranges,omitempty"`
 
 	// A value that controls whether site-to-site data transfer is enabled for these resources. Note that data transfer is available only in supported locations.
 	SiteToSiteDataTransfer *bool `json:"siteToSiteDataTransfer,omitempty" tf:"site_to_site_data_transfer,omitempty"`
 
 	// The URIs of linked interconnect attachment resources
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.InterconnectAttachment
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.InterconnectAttachment
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("self_link",true)
 	Uris []*string `json:"uris,omitempty" tf:"uris,omitempty"`
 
 	// References to InterconnectAttachment in compute to populate uris.
 	// +kubebuilder:validation:Optional
-	UrisRefs []v1.Reference `json:"urisRefs,omitempty" tf:"-"`
+	UrisRefs []v2.Reference `json:"urisRefs,omitempty" tf:"-"`
 
 	// Selector for a list of InterconnectAttachment in compute to populate uris.
 	// +kubebuilder:validation:Optional
-	UrisSelector *v1.Selector `json:"urisSelector,omitempty" tf:"-"`
+	UrisSelector *v2.Selector `json:"urisSelector,omitempty" tf:"-"`
 }
 
 type LinkedInterconnectAttachmentsObservation struct {
 
-	// IP ranges allowed to be included during import from hub (does not control transit connectivity).
-	// The only allowed value for now is "ALL_IPV4_RANGES".
+	// Dynamic routes overlapped/encompassed by exclude export ranges are excluded during export to hub.
+	ExcludeExportRanges []*string `json:"excludeExportRanges,omitempty" tf:"exclude_export_ranges,omitempty"`
+
+	// Hub routes overlapped/encompassed by exclude import ranges are excluded during import from hub.
+	ExcludeImportRanges []*string `json:"excludeImportRanges,omitempty" tf:"exclude_import_ranges,omitempty"`
+
+	// Dynamic routes fully encompassed by include export ranges are included during export to hub.
+	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
+
+	// Hub routes fully encompassed by include import ranges are included during import from hub.
+	// "ALL_IPV4_RANGES" or IPv4 CIDR ranges are allowed.
 	IncludeImportRanges []*string `json:"includeImportRanges,omitempty" tf:"include_import_ranges,omitempty"`
 
 	// A value that controls whether site-to-site data transfer is enabled for these resources. Note that data transfer is available only in supported locations.
@@ -100,8 +176,20 @@ type LinkedInterconnectAttachmentsObservation struct {
 
 type LinkedInterconnectAttachmentsParameters struct {
 
-	// IP ranges allowed to be included during import from hub (does not control transit connectivity).
-	// The only allowed value for now is "ALL_IPV4_RANGES".
+	// Dynamic routes overlapped/encompassed by exclude export ranges are excluded during export to hub.
+	// +kubebuilder:validation:Optional
+	ExcludeExportRanges []*string `json:"excludeExportRanges,omitempty" tf:"exclude_export_ranges,omitempty"`
+
+	// Hub routes overlapped/encompassed by exclude import ranges are excluded during import from hub.
+	// +kubebuilder:validation:Optional
+	ExcludeImportRanges []*string `json:"excludeImportRanges,omitempty" tf:"exclude_import_ranges,omitempty"`
+
+	// Dynamic routes fully encompassed by include export ranges are included during export to hub.
+	// +kubebuilder:validation:Optional
+	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
+
+	// Hub routes fully encompassed by include import ranges are included during import from hub.
+	// "ALL_IPV4_RANGES" or IPv4 CIDR ranges are allowed.
 	// +kubebuilder:validation:Optional
 	IncludeImportRanges []*string `json:"includeImportRanges,omitempty" tf:"include_import_ranges,omitempty"`
 
@@ -110,18 +198,18 @@ type LinkedInterconnectAttachmentsParameters struct {
 	SiteToSiteDataTransfer *bool `json:"siteToSiteDataTransfer" tf:"site_to_site_data_transfer,omitempty"`
 
 	// The URIs of linked interconnect attachment resources
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.InterconnectAttachment
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.InterconnectAttachment
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("self_link",true)
 	// +kubebuilder:validation:Optional
 	Uris []*string `json:"uris,omitempty" tf:"uris,omitempty"`
 
 	// References to InterconnectAttachment in compute to populate uris.
 	// +kubebuilder:validation:Optional
-	UrisRefs []v1.Reference `json:"urisRefs,omitempty" tf:"-"`
+	UrisRefs []v2.Reference `json:"urisRefs,omitempty" tf:"-"`
 
 	// Selector for a list of InterconnectAttachment in compute to populate uris.
 	// +kubebuilder:validation:Optional
-	UrisSelector *v1.Selector `json:"urisSelector,omitempty" tf:"-"`
+	UrisSelector *v2.Selector `json:"urisSelector,omitempty" tf:"-"`
 }
 
 type LinkedProducerVPCNetworkInitParameters struct {
@@ -133,29 +221,29 @@ type LinkedProducerVPCNetworkInitParameters struct {
 	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
 
 	// The URI of the Service Consumer VPC that the Producer VPC is peered with.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.Network
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.Network
 	Network *string `json:"network,omitempty" tf:"network,omitempty"`
 
 	// Reference to a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkRef *v1.Reference `json:"networkRef,omitempty" tf:"-"`
+	NetworkRef *v2.Reference `json:"networkRef,omitempty" tf:"-"`
 
 	// Selector for a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkSelector *v1.Selector `json:"networkSelector,omitempty" tf:"-"`
+	NetworkSelector *v2.Selector `json:"networkSelector,omitempty" tf:"-"`
 
 	// The name of the VPC peering between the Service Consumer VPC and the Producer VPC (defined in the Tenant project) which is added to the NCC hub. This peering must be in ACTIVE state.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/servicenetworking/v1beta1.Connection
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/servicenetworking/v1beta1.Connection
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("peering",true)
 	Peering *string `json:"peering,omitempty" tf:"peering,omitempty"`
 
 	// Reference to a Connection in servicenetworking to populate peering.
 	// +kubebuilder:validation:Optional
-	PeeringRef *v1.Reference `json:"peeringRef,omitempty" tf:"-"`
+	PeeringRef *v2.Reference `json:"peeringRef,omitempty" tf:"-"`
 
 	// Selector for a Connection in servicenetworking to populate peering.
 	// +kubebuilder:validation:Optional
-	PeeringSelector *v1.Selector `json:"peeringSelector,omitempty" tf:"-"`
+	PeeringSelector *v2.Selector `json:"peeringSelector,omitempty" tf:"-"`
 }
 
 type LinkedProducerVPCNetworkObservation struct {
@@ -188,37 +276,46 @@ type LinkedProducerVPCNetworkParameters struct {
 	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
 
 	// The URI of the Service Consumer VPC that the Producer VPC is peered with.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.Network
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.Network
 	// +kubebuilder:validation:Optional
 	Network *string `json:"network,omitempty" tf:"network,omitempty"`
 
 	// Reference to a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkRef *v1.Reference `json:"networkRef,omitempty" tf:"-"`
+	NetworkRef *v2.Reference `json:"networkRef,omitempty" tf:"-"`
 
 	// Selector for a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkSelector *v1.Selector `json:"networkSelector,omitempty" tf:"-"`
+	NetworkSelector *v2.Selector `json:"networkSelector,omitempty" tf:"-"`
 
 	// The name of the VPC peering between the Service Consumer VPC and the Producer VPC (defined in the Tenant project) which is added to the NCC hub. This peering must be in ACTIVE state.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/servicenetworking/v1beta1.Connection
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/servicenetworking/v1beta1.Connection
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("peering",true)
 	// +kubebuilder:validation:Optional
 	Peering *string `json:"peering,omitempty" tf:"peering,omitempty"`
 
 	// Reference to a Connection in servicenetworking to populate peering.
 	// +kubebuilder:validation:Optional
-	PeeringRef *v1.Reference `json:"peeringRef,omitempty" tf:"-"`
+	PeeringRef *v2.Reference `json:"peeringRef,omitempty" tf:"-"`
 
 	// Selector for a Connection in servicenetworking to populate peering.
 	// +kubebuilder:validation:Optional
-	PeeringSelector *v1.Selector `json:"peeringSelector,omitempty" tf:"-"`
+	PeeringSelector *v2.Selector `json:"peeringSelector,omitempty" tf:"-"`
 }
 
 type LinkedRouterApplianceInstancesInitParameters struct {
 
-	// IP ranges allowed to be included during import from hub (does not control transit connectivity).
-	// The only allowed value for now is "ALL_IPV4_RANGES".
+	// Dynamic routes overlapped/encompassed by exclude export ranges are excluded during export to hub.
+	ExcludeExportRanges []*string `json:"excludeExportRanges,omitempty" tf:"exclude_export_ranges,omitempty"`
+
+	// Hub routes overlapped/encompassed by exclude import ranges are excluded during import from hub.
+	ExcludeImportRanges []*string `json:"excludeImportRanges,omitempty" tf:"exclude_import_ranges,omitempty"`
+
+	// Dynamic routes fully encompassed by include export ranges are included during export to hub.
+	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
+
+	// Hub routes fully encompassed by include import ranges are included during import from hub.
+	// "ALL_IPV4_RANGES" or IPv4 CIDR ranges are allowed.
 	IncludeImportRanges []*string `json:"includeImportRanges,omitempty" tf:"include_import_ranges,omitempty"`
 
 	// The list of router appliance instances
@@ -231,8 +328,17 @@ type LinkedRouterApplianceInstancesInitParameters struct {
 
 type LinkedRouterApplianceInstancesObservation struct {
 
-	// IP ranges allowed to be included during import from hub (does not control transit connectivity).
-	// The only allowed value for now is "ALL_IPV4_RANGES".
+	// Dynamic routes overlapped/encompassed by exclude export ranges are excluded during export to hub.
+	ExcludeExportRanges []*string `json:"excludeExportRanges,omitempty" tf:"exclude_export_ranges,omitempty"`
+
+	// Hub routes overlapped/encompassed by exclude import ranges are excluded during import from hub.
+	ExcludeImportRanges []*string `json:"excludeImportRanges,omitempty" tf:"exclude_import_ranges,omitempty"`
+
+	// Dynamic routes fully encompassed by include export ranges are included during export to hub.
+	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
+
+	// Hub routes fully encompassed by include import ranges are included during import from hub.
+	// "ALL_IPV4_RANGES" or IPv4 CIDR ranges are allowed.
 	IncludeImportRanges []*string `json:"includeImportRanges,omitempty" tf:"include_import_ranges,omitempty"`
 
 	// The list of router appliance instances
@@ -245,8 +351,20 @@ type LinkedRouterApplianceInstancesObservation struct {
 
 type LinkedRouterApplianceInstancesParameters struct {
 
-	// IP ranges allowed to be included during import from hub (does not control transit connectivity).
-	// The only allowed value for now is "ALL_IPV4_RANGES".
+	// Dynamic routes overlapped/encompassed by exclude export ranges are excluded during export to hub.
+	// +kubebuilder:validation:Optional
+	ExcludeExportRanges []*string `json:"excludeExportRanges,omitempty" tf:"exclude_export_ranges,omitempty"`
+
+	// Hub routes overlapped/encompassed by exclude import ranges are excluded during import from hub.
+	// +kubebuilder:validation:Optional
+	ExcludeImportRanges []*string `json:"excludeImportRanges,omitempty" tf:"exclude_import_ranges,omitempty"`
+
+	// Dynamic routes fully encompassed by include export ranges are included during export to hub.
+	// +kubebuilder:validation:Optional
+	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
+
+	// Hub routes fully encompassed by include import ranges are included during import from hub.
+	// "ALL_IPV4_RANGES" or IPv4 CIDR ranges are allowed.
 	// +kubebuilder:validation:Optional
 	IncludeImportRanges []*string `json:"includeImportRanges,omitempty" tf:"include_import_ranges,omitempty"`
 
@@ -269,17 +387,17 @@ type LinkedVPCNetworkInitParameters struct {
 	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
 
 	// The URI of the VPC network resource.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.Network
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.Network
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("self_link",true)
 	URI *string `json:"uri,omitempty" tf:"uri,omitempty"`
 
 	// Reference to a Network in compute to populate uri.
 	// +kubebuilder:validation:Optional
-	URIRef *v1.Reference `json:"uriRef,omitempty" tf:"-"`
+	URIRef *v2.Reference `json:"uriRef,omitempty" tf:"-"`
 
 	// Selector for a Network in compute to populate uri.
 	// +kubebuilder:validation:Optional
-	URISelector *v1.Selector `json:"uriSelector,omitempty" tf:"-"`
+	URISelector *v2.Selector `json:"uriSelector,omitempty" tf:"-"`
 }
 
 type LinkedVPCNetworkObservation struct {
@@ -305,47 +423,65 @@ type LinkedVPCNetworkParameters struct {
 	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
 
 	// The URI of the VPC network resource.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.Network
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.Network
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("self_link",true)
 	// +kubebuilder:validation:Optional
 	URI *string `json:"uri,omitempty" tf:"uri,omitempty"`
 
 	// Reference to a Network in compute to populate uri.
 	// +kubebuilder:validation:Optional
-	URIRef *v1.Reference `json:"uriRef,omitempty" tf:"-"`
+	URIRef *v2.Reference `json:"uriRef,omitempty" tf:"-"`
 
 	// Selector for a Network in compute to populate uri.
 	// +kubebuilder:validation:Optional
-	URISelector *v1.Selector `json:"uriSelector,omitempty" tf:"-"`
+	URISelector *v2.Selector `json:"uriSelector,omitempty" tf:"-"`
 }
 
 type LinkedVPNTunnelsInitParameters struct {
 
-	// IP ranges allowed to be included during import from hub (does not control transit connectivity).
-	// The only allowed value for now is "ALL_IPV4_RANGES".
+	// Dynamic routes overlapped/encompassed by exclude export ranges are excluded during export to hub.
+	ExcludeExportRanges []*string `json:"excludeExportRanges,omitempty" tf:"exclude_export_ranges,omitempty"`
+
+	// Hub routes overlapped/encompassed by exclude import ranges are excluded during import from hub.
+	ExcludeImportRanges []*string `json:"excludeImportRanges,omitempty" tf:"exclude_import_ranges,omitempty"`
+
+	// Dynamic routes fully encompassed by include export ranges are included during export to hub.
+	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
+
+	// Hub routes fully encompassed by include import ranges are included during import from hub.
+	// "ALL_IPV4_RANGES" or IPv4 CIDR ranges are allowed.
 	IncludeImportRanges []*string `json:"includeImportRanges,omitempty" tf:"include_import_ranges,omitempty"`
 
 	// A value that controls whether site-to-site data transfer is enabled for these resources. Note that data transfer is available only in supported locations.
 	SiteToSiteDataTransfer *bool `json:"siteToSiteDataTransfer,omitempty" tf:"site_to_site_data_transfer,omitempty"`
 
 	// The URIs of linked VPN tunnel resources.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.VPNTunnel
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.VPNTunnel
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("self_link",true)
 	Uris []*string `json:"uris,omitempty" tf:"uris,omitempty"`
 
 	// References to VPNTunnel in compute to populate uris.
 	// +kubebuilder:validation:Optional
-	UrisRefs []v1.Reference `json:"urisRefs,omitempty" tf:"-"`
+	UrisRefs []v2.Reference `json:"urisRefs,omitempty" tf:"-"`
 
 	// Selector for a list of VPNTunnel in compute to populate uris.
 	// +kubebuilder:validation:Optional
-	UrisSelector *v1.Selector `json:"urisSelector,omitempty" tf:"-"`
+	UrisSelector *v2.Selector `json:"urisSelector,omitempty" tf:"-"`
 }
 
 type LinkedVPNTunnelsObservation struct {
 
-	// IP ranges allowed to be included during import from hub (does not control transit connectivity).
-	// The only allowed value for now is "ALL_IPV4_RANGES".
+	// Dynamic routes overlapped/encompassed by exclude export ranges are excluded during export to hub.
+	ExcludeExportRanges []*string `json:"excludeExportRanges,omitempty" tf:"exclude_export_ranges,omitempty"`
+
+	// Hub routes overlapped/encompassed by exclude import ranges are excluded during import from hub.
+	ExcludeImportRanges []*string `json:"excludeImportRanges,omitempty" tf:"exclude_import_ranges,omitempty"`
+
+	// Dynamic routes fully encompassed by include export ranges are included during export to hub.
+	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
+
+	// Hub routes fully encompassed by include import ranges are included during import from hub.
+	// "ALL_IPV4_RANGES" or IPv4 CIDR ranges are allowed.
 	IncludeImportRanges []*string `json:"includeImportRanges,omitempty" tf:"include_import_ranges,omitempty"`
 
 	// A value that controls whether site-to-site data transfer is enabled for these resources. Note that data transfer is available only in supported locations.
@@ -357,8 +493,20 @@ type LinkedVPNTunnelsObservation struct {
 
 type LinkedVPNTunnelsParameters struct {
 
-	// IP ranges allowed to be included during import from hub (does not control transit connectivity).
-	// The only allowed value for now is "ALL_IPV4_RANGES".
+	// Dynamic routes overlapped/encompassed by exclude export ranges are excluded during export to hub.
+	// +kubebuilder:validation:Optional
+	ExcludeExportRanges []*string `json:"excludeExportRanges,omitempty" tf:"exclude_export_ranges,omitempty"`
+
+	// Hub routes overlapped/encompassed by exclude import ranges are excluded during import from hub.
+	// +kubebuilder:validation:Optional
+	ExcludeImportRanges []*string `json:"excludeImportRanges,omitempty" tf:"exclude_import_ranges,omitempty"`
+
+	// Dynamic routes fully encompassed by include export ranges are included during export to hub.
+	// +kubebuilder:validation:Optional
+	IncludeExportRanges []*string `json:"includeExportRanges,omitempty" tf:"include_export_ranges,omitempty"`
+
+	// Hub routes fully encompassed by include import ranges are included during import from hub.
+	// "ALL_IPV4_RANGES" or IPv4 CIDR ranges are allowed.
 	// +kubebuilder:validation:Optional
 	IncludeImportRanges []*string `json:"includeImportRanges,omitempty" tf:"include_import_ranges,omitempty"`
 
@@ -367,18 +515,18 @@ type LinkedVPNTunnelsParameters struct {
 	SiteToSiteDataTransfer *bool `json:"siteToSiteDataTransfer" tf:"site_to_site_data_transfer,omitempty"`
 
 	// The URIs of linked VPN tunnel resources.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.VPNTunnel
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.VPNTunnel
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("self_link",true)
 	// +kubebuilder:validation:Optional
 	Uris []*string `json:"uris,omitempty" tf:"uris,omitempty"`
 
 	// References to VPNTunnel in compute to populate uris.
 	// +kubebuilder:validation:Optional
-	UrisRefs []v1.Reference `json:"urisRefs,omitempty" tf:"-"`
+	UrisRefs []v2.Reference `json:"urisRefs,omitempty" tf:"-"`
 
 	// Selector for a list of VPNTunnel in compute to populate uris.
 	// +kubebuilder:validation:Optional
-	UrisSelector *v1.Selector `json:"urisSelector,omitempty" tf:"-"`
+	UrisSelector *v2.Selector `json:"urisSelector,omitempty" tf:"-"`
 }
 
 type ReasonsInitParameters struct {
@@ -404,31 +552,35 @@ type SpokeInitParameters struct {
 	// An optional description of the spoke.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
+	// This is a gateway that can apply specialized processing to traffic going through it.
+	// Structure is documented below.
+	Gateway *GatewayInitParameters `json:"gateway,omitempty" tf:"gateway,omitempty"`
+
 	// The name of the group that this spoke is associated with.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/networkconnectivity/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/networkconnectivity/v1beta1.Group
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	Group *string `json:"group,omitempty" tf:"group,omitempty"`
 
 	// Reference to a Group in networkconnectivity to populate group.
 	// +kubebuilder:validation:Optional
-	GroupRef *v1.Reference `json:"groupRef,omitempty" tf:"-"`
+	GroupRef *v2.Reference `json:"groupRef,omitempty" tf:"-"`
 
 	// Selector for a Group in networkconnectivity to populate group.
 	// +kubebuilder:validation:Optional
-	GroupSelector *v1.Selector `json:"groupSelector,omitempty" tf:"-"`
+	GroupSelector *v2.Selector `json:"groupSelector,omitempty" tf:"-"`
 
 	// Immutable. The URI of the hub that this spoke is attached to.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/networkconnectivity/v1beta1.Hub
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/networkconnectivity/v1beta1.Hub
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	Hub *string `json:"hub,omitempty" tf:"hub,omitempty"`
 
 	// Reference to a Hub in networkconnectivity to populate hub.
 	// +kubebuilder:validation:Optional
-	HubRef *v1.Reference `json:"hubRef,omitempty" tf:"-"`
+	HubRef *v2.Reference `json:"hubRef,omitempty" tf:"-"`
 
 	// Selector for a Hub in networkconnectivity to populate hub.
 	// +kubebuilder:validation:Optional
-	HubSelector *v1.Selector `json:"hubSelector,omitempty" tf:"-"`
+	HubSelector *v2.Selector `json:"hubSelector,omitempty" tf:"-"`
 
 	// Optional labels in key:value format. For more information about labels, see Requirements for labels.
 	// Note: This field is non-authoritative, and will only manage the labels present in your configuration.
@@ -472,11 +624,19 @@ type SpokeObservation struct {
 	// Output only. The time the spoke was created.
 	CreateTime *string `json:"createTime,omitempty" tf:"create_time,omitempty"`
 
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
+
 	// An optional description of the spoke.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
 	// +mapType=granular
 	EffectiveLabels map[string]*string `json:"effectiveLabels,omitempty" tf:"effective_labels,omitempty"`
+
+	// This is a gateway that can apply specialized processing to traffic going through it.
+	// Structure is documented below.
+	Gateway *GatewayObservation `json:"gateway,omitempty" tf:"gateway,omitempty"`
 
 	// The name of the group that this spoke is associated with.
 	Group *string `json:"group,omitempty" tf:"group,omitempty"`
@@ -548,33 +708,38 @@ type SpokeParameters struct {
 	// +kubebuilder:validation:Optional
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
+	// This is a gateway that can apply specialized processing to traffic going through it.
+	// Structure is documented below.
+	// +kubebuilder:validation:Optional
+	Gateway *GatewayParameters `json:"gateway,omitempty" tf:"gateway,omitempty"`
+
 	// The name of the group that this spoke is associated with.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/networkconnectivity/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/networkconnectivity/v1beta1.Group
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	Group *string `json:"group,omitempty" tf:"group,omitempty"`
 
 	// Reference to a Group in networkconnectivity to populate group.
 	// +kubebuilder:validation:Optional
-	GroupRef *v1.Reference `json:"groupRef,omitempty" tf:"-"`
+	GroupRef *v2.Reference `json:"groupRef,omitempty" tf:"-"`
 
 	// Selector for a Group in networkconnectivity to populate group.
 	// +kubebuilder:validation:Optional
-	GroupSelector *v1.Selector `json:"groupSelector,omitempty" tf:"-"`
+	GroupSelector *v2.Selector `json:"groupSelector,omitempty" tf:"-"`
 
 	// Immutable. The URI of the hub that this spoke is attached to.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/networkconnectivity/v1beta1.Hub
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/networkconnectivity/v1beta1.Hub
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	Hub *string `json:"hub,omitempty" tf:"hub,omitempty"`
 
 	// Reference to a Hub in networkconnectivity to populate hub.
 	// +kubebuilder:validation:Optional
-	HubRef *v1.Reference `json:"hubRef,omitempty" tf:"-"`
+	HubRef *v2.Reference `json:"hubRef,omitempty" tf:"-"`
 
 	// Selector for a Hub in networkconnectivity to populate hub.
 	// +kubebuilder:validation:Optional
-	HubSelector *v1.Selector `json:"hubSelector,omitempty" tf:"-"`
+	HubSelector *v2.Selector `json:"hubSelector,omitempty" tf:"-"`
 
 	// Optional labels in key:value format. For more information about labels, see Requirements for labels.
 	// Note: This field is non-authoritative, and will only manage the labels present in your configuration.
@@ -624,8 +789,8 @@ type SpokeParameters struct {
 
 // SpokeSpec defines the desired state of Spoke
 type SpokeSpec struct {
-	v1.ResourceSpec `json:",inline"`
-	ForProvider     SpokeParameters `json:"forProvider"`
+	v2.ClusterManagedResourceSpec `json:",inline"`
+	ForProvider                   SpokeParameters `json:"forProvider"`
 	// THIS IS A BETA FIELD. It will be honored
 	// unless the Management Policies feature flag is disabled.
 	// InitProvider holds the same fields as ForProvider, with the exception
@@ -641,12 +806,13 @@ type SpokeSpec struct {
 
 // SpokeStatus defines the observed state of Spoke.
 type SpokeStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        SpokeObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               SpokeObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +kubebuilder:storageversion
 
 // Spoke is the Schema for the Spokes API. The NetworkConnectivity Spoke resource
 // +kubebuilder:printcolumn:name="SYNCED",type="string",JSONPath=".status.conditions[?(@.type=='Synced')].status"

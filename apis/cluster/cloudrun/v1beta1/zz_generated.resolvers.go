@@ -12,11 +12,11 @@ import (
 	xpresource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 	resource "github.com/crossplane/upjet/v2/pkg/resource"
 	errors "github.com/pkg/errors"
-	apisresolver "github.com/upbound/provider-gcp/v2/internal/apis"
+	apisresolver "github.com/upbound/provider-gcp/v3/internal/apis"
 	client "sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-func (mg *DomainMapping) ResolveReferences( // ResolveReferences of this DomainMapping.
+func (mg *V2JobIAMBinding) ResolveReferences( // ResolveReferences of this V2JobIAMBinding.
 	ctx context.Context, c client.Reader) error {
 	var m xpresource.Managed
 	var l xpresource.ManagedList
@@ -24,284 +24,26 @@ func (mg *DomainMapping) ResolveReferences( // ResolveReferences of this DomainM
 
 	var rsp reference.ResolutionResponse
 	var err error
-
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Metadata); i3++ {
-		{
-			m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
-			if err != nil {
-				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-			}
-			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Metadata[i3].Namespace),
-				Extract:      reference.ExternalName(),
-				Namespace:    mg.GetNamespace(),
-				Reference:    mg.Spec.ForProvider.Metadata[i3].NamespaceRef,
-				Selector:     mg.Spec.ForProvider.Metadata[i3].NamespaceSelector,
-				To:           reference.To{List: l, Managed: m},
-			})
-		}
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta2", "V2Job", "V2JobList")
 		if err != nil {
-			return errors.Wrap(err, "mg.Spec.ForProvider.Metadata[i3].Namespace")
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-		mg.Spec.ForProvider.Metadata[i3].Namespace = reference.ToPtrValue(rsp.ResolvedValue)
-		mg.Spec.ForProvider.Metadata[i3].NamespaceRef = rsp.ResolvedReference
 
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Name),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.NameRef,
+			Selector:     mg.Spec.ForProvider.NameSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
 	}
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Spec); i3++ {
-		{
-			m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta1", "Service", "ServiceList")
-			if err != nil {
-				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-			}
-			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Spec[i3].RouteName),
-				Extract:      reference.ExternalName(),
-				Namespace:    mg.GetNamespace(),
-				Reference:    mg.Spec.ForProvider.Spec[i3].RouteNameRef,
-				Selector:     mg.Spec.ForProvider.Spec[i3].RouteNameSelector,
-				To:           reference.To{List: l, Managed: m},
-			})
-		}
-		if err != nil {
-			return errors.Wrap(err, "mg.Spec.ForProvider.Spec[i3].RouteName")
-		}
-		mg.Spec.ForProvider.Spec[i3].RouteName = reference.ToPtrValue(rsp.ResolvedValue)
-		mg.Spec.ForProvider.Spec[i3].RouteNameRef = rsp.ResolvedReference
-
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.Name")
 	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Metadata); i3++ {
-		{
-			m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
-			if err != nil {
-				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-			}
-			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Metadata[i3].Namespace),
-				Extract:      reference.ExternalName(),
-				Namespace:    mg.GetNamespace(),
-				Reference:    mg.Spec.InitProvider.Metadata[i3].NamespaceRef,
-				Selector:     mg.Spec.InitProvider.Metadata[i3].NamespaceSelector,
-				To:           reference.To{List: l, Managed: m},
-			})
-		}
-		if err != nil {
-			return errors.Wrap(err, "mg.Spec.InitProvider.Metadata[i3].Namespace")
-		}
-		mg.Spec.InitProvider.Metadata[i3].Namespace = reference.ToPtrValue(rsp.ResolvedValue)
-		mg.Spec.InitProvider.Metadata[i3].NamespaceRef = rsp.ResolvedReference
-
-	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Spec); i3++ {
-		{
-			m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta1", "Service", "ServiceList")
-			if err != nil {
-				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-			}
-			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Spec[i3].RouteName),
-				Extract:      reference.ExternalName(),
-				Namespace:    mg.GetNamespace(),
-				Reference:    mg.Spec.InitProvider.Spec[i3].RouteNameRef,
-				Selector:     mg.Spec.InitProvider.Spec[i3].RouteNameSelector,
-				To:           reference.To{List: l, Managed: m},
-			})
-		}
-		if err != nil {
-			return errors.Wrap(err, "mg.Spec.InitProvider.Spec[i3].RouteName")
-		}
-		mg.Spec.InitProvider.Spec[i3].RouteName = reference.ToPtrValue(rsp.ResolvedValue)
-		mg.Spec.InitProvider.Spec[i3].RouteNameRef = rsp.ResolvedReference
-
-	}
-
-	return nil
-}
-
-// ResolveReferences of this Service.
-func (mg *Service) ResolveReferences(ctx context.Context, c client.Reader) error {
-	var m xpresource.Managed
-	var l xpresource.ManagedList
-	r := reference.NewAPIResolver(c, mg)
-
-	var rsp reference.ResolutionResponse
-	var err error
-
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Metadata); i3++ {
-		{
-			m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
-			if err != nil {
-				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-			}
-			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Metadata[i3].Namespace),
-				Extract:      reference.ExternalName(),
-				Namespace:    mg.GetNamespace(),
-				Reference:    mg.Spec.ForProvider.Metadata[i3].NamespaceRef,
-				Selector:     mg.Spec.ForProvider.Metadata[i3].NamespaceSelector,
-				To:           reference.To{List: l, Managed: m},
-			})
-		}
-		if err != nil {
-			return errors.Wrap(err, "mg.Spec.ForProvider.Metadata[i3].Namespace")
-		}
-		mg.Spec.ForProvider.Metadata[i3].Namespace = reference.ToPtrValue(rsp.ResolvedValue)
-		mg.Spec.ForProvider.Metadata[i3].NamespaceRef = rsp.ResolvedReference
-
-	}
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.Template[i3].Spec); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.ForProvider.Template[i3].Spec[i4].Containers); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.ForProvider.Template[i3].Spec[i4].Containers[i5].Env); i6++ {
-					for i7 := 0; i7 < len(mg.Spec.ForProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom); i7++ {
-						for i8 := 0; i8 < len(mg.Spec.ForProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef); i8++ {
-							{
-								m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-								if err != nil {
-									return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-								}
-								rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-									CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].Name),
-									Extract:      reference.ExternalName(),
-									Namespace:    mg.GetNamespace(),
-									Reference:    mg.Spec.ForProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].NameRef,
-									Selector:     mg.Spec.ForProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].NameSelector,
-									To:           reference.To{List: l, Managed: m},
-								})
-							}
-							if err != nil {
-								return errors.Wrap(err, "mg.Spec.ForProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].Name")
-							}
-							mg.Spec.ForProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].Name = reference.ToPtrValue(rsp.ResolvedValue)
-							mg.Spec.ForProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].NameRef = rsp.ResolvedReference
-
-						}
-					}
-				}
-			}
-		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.Template[i3].Spec); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.ForProvider.Template[i3].Spec[i4].Volumes); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.ForProvider.Template[i3].Spec[i4].Volumes[i5].Secret); i6++ {
-					{
-						m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-						if err != nil {
-							return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-						}
-						rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-							CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretName),
-							Extract:      reference.ExternalName(),
-							Namespace:    mg.GetNamespace(),
-							Reference:    mg.Spec.ForProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretNameRef,
-							Selector:     mg.Spec.ForProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretNameSelector,
-							To:           reference.To{List: l, Managed: m},
-						})
-					}
-					if err != nil {
-						return errors.Wrap(err, "mg.Spec.ForProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretName")
-					}
-					mg.Spec.ForProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretName = reference.ToPtrValue(rsp.ResolvedValue)
-					mg.Spec.ForProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretNameRef = rsp.ResolvedReference
-
-				}
-			}
-		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Metadata); i3++ {
-		{
-			m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
-			if err != nil {
-				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-			}
-			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Metadata[i3].Namespace),
-				Extract:      reference.ExternalName(),
-				Namespace:    mg.GetNamespace(),
-				Reference:    mg.Spec.InitProvider.Metadata[i3].NamespaceRef,
-				Selector:     mg.Spec.InitProvider.Metadata[i3].NamespaceSelector,
-				To:           reference.To{List: l, Managed: m},
-			})
-		}
-		if err != nil {
-			return errors.Wrap(err, "mg.Spec.InitProvider.Metadata[i3].Namespace")
-		}
-		mg.Spec.InitProvider.Metadata[i3].Namespace = reference.ToPtrValue(rsp.ResolvedValue)
-		mg.Spec.InitProvider.Metadata[i3].NamespaceRef = rsp.ResolvedReference
-
-	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.Template[i3].Spec); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.InitProvider.Template[i3].Spec[i4].Containers); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.InitProvider.Template[i3].Spec[i4].Containers[i5].Env); i6++ {
-					for i7 := 0; i7 < len(mg.Spec.InitProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom); i7++ {
-						for i8 := 0; i8 < len(mg.Spec.InitProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef); i8++ {
-							{
-								m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-								if err != nil {
-									return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-								}
-								rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-									CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].Name),
-									Extract:      reference.ExternalName(),
-									Namespace:    mg.GetNamespace(),
-									Reference:    mg.Spec.InitProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].NameRef,
-									Selector:     mg.Spec.InitProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].NameSelector,
-									To:           reference.To{List: l, Managed: m},
-								})
-							}
-							if err != nil {
-								return errors.Wrap(err, "mg.Spec.InitProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].Name")
-							}
-							mg.Spec.InitProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].Name = reference.ToPtrValue(rsp.ResolvedValue)
-							mg.Spec.InitProvider.Template[i3].Spec[i4].Containers[i5].Env[i6].ValueFrom[i7].SecretKeyRef[i8].NameRef = rsp.ResolvedReference
-
-						}
-					}
-				}
-			}
-		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.Template[i3].Spec); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.InitProvider.Template[i3].Spec[i4].Volumes); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.InitProvider.Template[i3].Spec[i4].Volumes[i5].Secret); i6++ {
-					{
-						m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-						if err != nil {
-							return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-						}
-						rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-							CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretName),
-							Extract:      reference.ExternalName(),
-							Namespace:    mg.GetNamespace(),
-							Reference:    mg.Spec.InitProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretNameRef,
-							Selector:     mg.Spec.InitProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretNameSelector,
-							To:           reference.To{List: l, Managed: m},
-						})
-					}
-					if err != nil {
-						return errors.Wrap(err, "mg.Spec.InitProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretName")
-					}
-					mg.Spec.InitProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretName = reference.ToPtrValue(rsp.ResolvedValue)
-					mg.Spec.InitProvider.Template[i3].Spec[i4].Volumes[i5].Secret[i6].SecretNameRef = rsp.ResolvedReference
-
-				}
-			}
-		}
-	}
-
-	return nil
-}
-
-// ResolveReferences of this ServiceIAMMember.
-func (mg *ServiceIAMMember) ResolveReferences(ctx context.Context, c client.Reader) error {
-	var m xpresource.Managed
-	var l xpresource.ManagedList
-	r := reference.NewAPIResolver(c, mg)
-
-	var rsp reference.ResolutionResponse
-	var err error
+	mg.Spec.ForProvider.Name = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.NameRef = rsp.ResolvedReference
 	{
 		m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
 		if err != nil {
@@ -323,25 +65,25 @@ func (mg *ServiceIAMMember) ResolveReferences(ctx context.Context, c client.Read
 	mg.Spec.ForProvider.Project = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.ProjectRef = rsp.ResolvedReference
 	{
-		m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta1", "Service", "ServiceList")
+		m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta2", "V2Job", "V2JobList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
 
 		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Service),
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Name),
 			Extract:      reference.ExternalName(),
 			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.ForProvider.ServiceRef,
-			Selector:     mg.Spec.ForProvider.ServiceSelector,
+			Reference:    mg.Spec.InitProvider.NameRef,
+			Selector:     mg.Spec.InitProvider.NameSelector,
 			To:           reference.To{List: l, Managed: m},
 		})
 	}
 	if err != nil {
-		return errors.Wrap(err, "mg.Spec.ForProvider.Service")
+		return errors.Wrap(err, "mg.Spec.InitProvider.Name")
 	}
-	mg.Spec.ForProvider.Service = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.ForProvider.ServiceRef = rsp.ResolvedReference
+	mg.Spec.InitProvider.Name = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.NameRef = rsp.ResolvedReference
 	{
 		m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
 		if err != nil {
@@ -362,490 +104,230 @@ func (mg *ServiceIAMMember) ResolveReferences(ctx context.Context, c client.Read
 	}
 	mg.Spec.InitProvider.Project = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.ProjectRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this V2JobIAMMember.
+func (mg *V2JobIAMMember) ResolveReferences(ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
 	{
-		m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta1", "Service", "ServiceList")
+		m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta2", "V2Job", "V2JobList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
 
 		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Service),
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Name),
 			Extract:      reference.ExternalName(),
 			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.InitProvider.ServiceRef,
-			Selector:     mg.Spec.InitProvider.ServiceSelector,
+			Reference:    mg.Spec.ForProvider.NameRef,
+			Selector:     mg.Spec.ForProvider.NameSelector,
 			To:           reference.To{List: l, Managed: m},
 		})
 	}
 	if err != nil {
-		return errors.Wrap(err, "mg.Spec.InitProvider.Service")
+		return errors.Wrap(err, "mg.Spec.ForProvider.Name")
 	}
-	mg.Spec.InitProvider.Service = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.InitProvider.ServiceRef = rsp.ResolvedReference
+	mg.Spec.ForProvider.Name = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.NameRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Project),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.ProjectRef,
+			Selector:     mg.Spec.ForProvider.ProjectSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.Project")
+	}
+	mg.Spec.ForProvider.Project = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.ProjectRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta2", "V2Job", "V2JobList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Name),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.NameRef,
+			Selector:     mg.Spec.InitProvider.NameSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.Name")
+	}
+	mg.Spec.InitProvider.Name = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.NameRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Project),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.ProjectRef,
+			Selector:     mg.Spec.InitProvider.ProjectSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.Project")
+	}
+	mg.Spec.InitProvider.Project = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.ProjectRef = rsp.ResolvedReference
 
 	return nil
 }
 
-// ResolveReferences of this V2Job.
-func (mg *V2Job) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this V2JobIAMPolicy.
+func (mg *V2JobIAMPolicy) ResolveReferences(ctx context.Context, c client.Reader) error {
 	var m xpresource.Managed
 	var l xpresource.ManagedList
 	r := reference.NewAPIResolver(c, mg)
 
 	var rsp reference.ResolutionResponse
-	var mrsp reference.MultiResolutionResponse
 	var err error
-
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.Template[i3].Template); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.ForProvider.Template[i3].Template[i4].Containers); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.ForProvider.Template[i3].Template[i4].Containers[i5].Env); i6++ {
-					for i7 := 0; i7 < len(mg.Spec.ForProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource); i7++ {
-						for i8 := 0; i8 < len(mg.Spec.ForProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef); i8++ {
-							{
-								m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-								if err != nil {
-									return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-								}
-								rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-									CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].Secret),
-									Extract:      reference.ExternalName(),
-									Namespace:    mg.GetNamespace(),
-									Reference:    mg.Spec.ForProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].SecretRef,
-									Selector:     mg.Spec.ForProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].SecretSelector,
-									To:           reference.To{List: l, Managed: m},
-								})
-							}
-							if err != nil {
-								return errors.Wrap(err, "mg.Spec.ForProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].Secret")
-							}
-							mg.Spec.ForProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].Secret = reference.ToPtrValue(rsp.ResolvedValue)
-							mg.Spec.ForProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].SecretRef = rsp.ResolvedReference
-
-						}
-					}
-				}
-			}
-		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.Template[i3].Template); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.ForProvider.Template[i3].Template[i4].Volumes); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance); i6++ {
-					{
-						m, l, err = apisresolver.GetManagedResource("sql.gcp.upbound.io", "v1beta2", "DatabaseInstance", "DatabaseInstanceList")
-						if err != nil {
-							return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-						}
-						mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
-							CurrentValues: reference.FromPtrValues(mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].Instances),
-							Extract:       resource.ExtractParamPath("connection_name", true),
-							Namespace:     mg.GetNamespace(),
-							References:    mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].InstancesRefs,
-							Selector:      mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].InstancesSelector,
-							To:            reference.To{List: l, Managed: m},
-						})
-					}
-					if err != nil {
-						return errors.Wrap(err, "mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].Instances")
-					}
-					mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].Instances = reference.ToPtrValues(mrsp.ResolvedValues)
-					mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].InstancesRefs = mrsp.ResolvedReferences
-
-				}
-			}
-		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.Template[i3].Template); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.ForProvider.Template[i3].Template[i4].Volumes); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].Secret); i6++ {
-					{
-						m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-						if err != nil {
-							return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-						}
-						rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-							CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].Secret),
-							Extract:      reference.ExternalName(),
-							Namespace:    mg.GetNamespace(),
-							Reference:    mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].SecretRef,
-							Selector:     mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].SecretSelector,
-							To:           reference.To{List: l, Managed: m},
-						})
-					}
-					if err != nil {
-						return errors.Wrap(err, "mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].Secret")
-					}
-					mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].Secret = reference.ToPtrValue(rsp.ResolvedValue)
-					mg.Spec.ForProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].SecretRef = rsp.ResolvedReference
-
-				}
-			}
-		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.Template[i3].Template); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.InitProvider.Template[i3].Template[i4].Containers); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.InitProvider.Template[i3].Template[i4].Containers[i5].Env); i6++ {
-					for i7 := 0; i7 < len(mg.Spec.InitProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource); i7++ {
-						for i8 := 0; i8 < len(mg.Spec.InitProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef); i8++ {
-							{
-								m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-								if err != nil {
-									return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-								}
-								rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-									CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].Secret),
-									Extract:      reference.ExternalName(),
-									Namespace:    mg.GetNamespace(),
-									Reference:    mg.Spec.InitProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].SecretRef,
-									Selector:     mg.Spec.InitProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].SecretSelector,
-									To:           reference.To{List: l, Managed: m},
-								})
-							}
-							if err != nil {
-								return errors.Wrap(err, "mg.Spec.InitProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].Secret")
-							}
-							mg.Spec.InitProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].Secret = reference.ToPtrValue(rsp.ResolvedValue)
-							mg.Spec.InitProvider.Template[i3].Template[i4].Containers[i5].Env[i6].ValueSource[i7].SecretKeyRef[i8].SecretRef = rsp.ResolvedReference
-
-						}
-					}
-				}
-			}
-		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.Template[i3].Template); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.InitProvider.Template[i3].Template[i4].Volumes); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance); i6++ {
-					{
-						m, l, err = apisresolver.GetManagedResource("sql.gcp.upbound.io", "v1beta2", "DatabaseInstance", "DatabaseInstanceList")
-						if err != nil {
-							return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-						}
-						mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
-							CurrentValues: reference.FromPtrValues(mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].Instances),
-							Extract:       resource.ExtractParamPath("connection_name", true),
-							Namespace:     mg.GetNamespace(),
-							References:    mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].InstancesRefs,
-							Selector:      mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].InstancesSelector,
-							To:            reference.To{List: l, Managed: m},
-						})
-					}
-					if err != nil {
-						return errors.Wrap(err, "mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].Instances")
-					}
-					mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].Instances = reference.ToPtrValues(mrsp.ResolvedValues)
-					mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].CloudSQLInstance[i6].InstancesRefs = mrsp.ResolvedReferences
-
-				}
-			}
-		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.Template[i3].Template); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.InitProvider.Template[i3].Template[i4].Volumes); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].Secret); i6++ {
-					{
-						m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-						if err != nil {
-							return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-						}
-						rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-							CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].Secret),
-							Extract:      reference.ExternalName(),
-							Namespace:    mg.GetNamespace(),
-							Reference:    mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].SecretRef,
-							Selector:     mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].SecretSelector,
-							To:           reference.To{List: l, Managed: m},
-						})
-					}
-					if err != nil {
-						return errors.Wrap(err, "mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].Secret")
-					}
-					mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].Secret = reference.ToPtrValue(rsp.ResolvedValue)
-					mg.Spec.InitProvider.Template[i3].Template[i4].Volumes[i5].Secret[i6].SecretRef = rsp.ResolvedReference
-
-				}
-			}
-		}
-	}
-
-	return nil
-}
-
-// ResolveReferences of this V2Service.
-func (mg *V2Service) ResolveReferences(ctx context.Context, c client.Reader) error {
-	var m xpresource.Managed
-	var l xpresource.ManagedList
-	r := reference.NewAPIResolver(c, mg)
-
-	var rsp reference.ResolutionResponse
-	var mrsp reference.MultiResolutionResponse
-	var err error
-
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.BuildConfig); i3++ {
-		{
-			m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "ServiceAccount", "ServiceAccountList")
-			if err != nil {
-				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-			}
-			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.BuildConfig[i3].ServiceAccount),
-				Extract:      resource.ExtractResourceID(),
-				Namespace:    mg.GetNamespace(),
-				Reference:    mg.Spec.ForProvider.BuildConfig[i3].ServiceAccountRef,
-				Selector:     mg.Spec.ForProvider.BuildConfig[i3].ServiceAccountSelector,
-				To:           reference.To{List: l, Managed: m},
-			})
-		}
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta2", "V2Job", "V2JobList")
 		if err != nil {
-			return errors.Wrap(err, "mg.Spec.ForProvider.BuildConfig[i3].ServiceAccount")
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-		mg.Spec.ForProvider.BuildConfig[i3].ServiceAccount = reference.ToPtrValue(rsp.ResolvedValue)
-		mg.Spec.ForProvider.BuildConfig[i3].ServiceAccountRef = rsp.ResolvedReference
 
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Location),
+			Extract:      resource.ExtractParamPath("location", false),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.LocationRef,
+			Selector:     mg.Spec.ForProvider.LocationSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
 	}
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.Template[i3].Containers); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.ForProvider.Template[i3].Containers[i4].Env); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.ForProvider.Template[i3].Containers[i4].Env[i5].ValueSource); i6++ {
-					for i7 := 0; i7 < len(mg.Spec.ForProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef); i7++ {
-						{
-							m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-							if err != nil {
-								return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-							}
-							rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-								CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].Secret),
-								Extract:      reference.ExternalName(),
-								Namespace:    mg.GetNamespace(),
-								Reference:    mg.Spec.ForProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].SecretRef,
-								Selector:     mg.Spec.ForProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].SecretSelector,
-								To:           reference.To{List: l, Managed: m},
-							})
-						}
-						if err != nil {
-							return errors.Wrap(err, "mg.Spec.ForProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].Secret")
-						}
-						mg.Spec.ForProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].Secret = reference.ToPtrValue(rsp.ResolvedValue)
-						mg.Spec.ForProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].SecretRef = rsp.ResolvedReference
-
-					}
-				}
-			}
-		}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.Location")
 	}
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.Template[i3].Volumes); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.ForProvider.Template[i3].Volumes[i4].CloudSQLInstance); i5++ {
-				{
-					m, l, err = apisresolver.GetManagedResource("sql.gcp.upbound.io", "v1beta2", "DatabaseInstance", "DatabaseInstanceList")
-					if err != nil {
-						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-					}
-					mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
-						CurrentValues: reference.FromPtrValues(mg.Spec.ForProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].Instances),
-						Extract:       resource.ExtractParamPath("connection_name", true),
-						Namespace:     mg.GetNamespace(),
-						References:    mg.Spec.ForProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].InstancesRefs,
-						Selector:      mg.Spec.ForProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].InstancesSelector,
-						To:            reference.To{List: l, Managed: m},
-					})
-				}
-				if err != nil {
-					return errors.Wrap(err, "mg.Spec.ForProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].Instances")
-				}
-				mg.Spec.ForProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].Instances = reference.ToPtrValues(mrsp.ResolvedValues)
-				mg.Spec.ForProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].InstancesRefs = mrsp.ResolvedReferences
-
-			}
-		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.Template[i3].Volumes); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.ForProvider.Template[i3].Volumes[i4].Gcs); i5++ {
-				{
-					m, l, err = apisresolver.GetManagedResource("storage.gcp.upbound.io", "v1beta2", "Bucket", "BucketList")
-					if err != nil {
-						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-					}
-					rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-						CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Template[i3].Volumes[i4].Gcs[i5].Bucket),
-						Extract:      reference.ExternalName(),
-						Namespace:    mg.GetNamespace(),
-						Reference:    mg.Spec.ForProvider.Template[i3].Volumes[i4].Gcs[i5].BucketRef,
-						Selector:     mg.Spec.ForProvider.Template[i3].Volumes[i4].Gcs[i5].BucketSelector,
-						To:           reference.To{List: l, Managed: m},
-					})
-				}
-				if err != nil {
-					return errors.Wrap(err, "mg.Spec.ForProvider.Template[i3].Volumes[i4].Gcs[i5].Bucket")
-				}
-				mg.Spec.ForProvider.Template[i3].Volumes[i4].Gcs[i5].Bucket = reference.ToPtrValue(rsp.ResolvedValue)
-				mg.Spec.ForProvider.Template[i3].Volumes[i4].Gcs[i5].BucketRef = rsp.ResolvedReference
-
-			}
-		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.Template[i3].Volumes); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.ForProvider.Template[i3].Volumes[i4].Secret); i5++ {
-				{
-					m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-					if err != nil {
-						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-					}
-					rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-						CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Template[i3].Volumes[i4].Secret[i5].Secret),
-						Extract:      reference.ExternalName(),
-						Namespace:    mg.GetNamespace(),
-						Reference:    mg.Spec.ForProvider.Template[i3].Volumes[i4].Secret[i5].SecretRef,
-						Selector:     mg.Spec.ForProvider.Template[i3].Volumes[i4].Secret[i5].SecretSelector,
-						To:           reference.To{List: l, Managed: m},
-					})
-				}
-				if err != nil {
-					return errors.Wrap(err, "mg.Spec.ForProvider.Template[i3].Volumes[i4].Secret[i5].Secret")
-				}
-				mg.Spec.ForProvider.Template[i3].Volumes[i4].Secret[i5].Secret = reference.ToPtrValue(rsp.ResolvedValue)
-				mg.Spec.ForProvider.Template[i3].Volumes[i4].Secret[i5].SecretRef = rsp.ResolvedReference
-
-			}
-		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.BuildConfig); i3++ {
-		{
-			m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "ServiceAccount", "ServiceAccountList")
-			if err != nil {
-				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-			}
-			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.BuildConfig[i3].ServiceAccount),
-				Extract:      resource.ExtractResourceID(),
-				Namespace:    mg.GetNamespace(),
-				Reference:    mg.Spec.InitProvider.BuildConfig[i3].ServiceAccountRef,
-				Selector:     mg.Spec.InitProvider.BuildConfig[i3].ServiceAccountSelector,
-				To:           reference.To{List: l, Managed: m},
-			})
-		}
+	mg.Spec.ForProvider.Location = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.LocationRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta2", "V2Job", "V2JobList")
 		if err != nil {
-			return errors.Wrap(err, "mg.Spec.InitProvider.BuildConfig[i3].ServiceAccount")
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-		mg.Spec.InitProvider.BuildConfig[i3].ServiceAccount = reference.ToPtrValue(rsp.ResolvedValue)
-		mg.Spec.InitProvider.BuildConfig[i3].ServiceAccountRef = rsp.ResolvedReference
 
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Name),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.NameRef,
+			Selector:     mg.Spec.ForProvider.NameSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
 	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.Template[i3].Containers); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.InitProvider.Template[i3].Containers[i4].Env); i5++ {
-				for i6 := 0; i6 < len(mg.Spec.InitProvider.Template[i3].Containers[i4].Env[i5].ValueSource); i6++ {
-					for i7 := 0; i7 < len(mg.Spec.InitProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef); i7++ {
-						{
-							m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-							if err != nil {
-								return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-							}
-							rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-								CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].Secret),
-								Extract:      reference.ExternalName(),
-								Namespace:    mg.GetNamespace(),
-								Reference:    mg.Spec.InitProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].SecretRef,
-								Selector:     mg.Spec.InitProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].SecretSelector,
-								To:           reference.To{List: l, Managed: m},
-							})
-						}
-						if err != nil {
-							return errors.Wrap(err, "mg.Spec.InitProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].Secret")
-						}
-						mg.Spec.InitProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].Secret = reference.ToPtrValue(rsp.ResolvedValue)
-						mg.Spec.InitProvider.Template[i3].Containers[i4].Env[i5].ValueSource[i6].SecretKeyRef[i7].SecretRef = rsp.ResolvedReference
-
-					}
-				}
-			}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.Name")
+	}
+	mg.Spec.ForProvider.Name = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.NameRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.Template[i3].Volumes); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.InitProvider.Template[i3].Volumes[i4].CloudSQLInstance); i5++ {
-				{
-					m, l, err = apisresolver.GetManagedResource("sql.gcp.upbound.io", "v1beta2", "DatabaseInstance", "DatabaseInstanceList")
-					if err != nil {
-						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-					}
-					mrsp, err = r.ResolveMultiple(ctx, reference.MultiResolutionRequest{
-						CurrentValues: reference.FromPtrValues(mg.Spec.InitProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].Instances),
-						Extract:       resource.ExtractParamPath("connection_name", true),
-						Namespace:     mg.GetNamespace(),
-						References:    mg.Spec.InitProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].InstancesRefs,
-						Selector:      mg.Spec.InitProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].InstancesSelector,
-						To:            reference.To{List: l, Managed: m},
-					})
-				}
-				if err != nil {
-					return errors.Wrap(err, "mg.Spec.InitProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].Instances")
-				}
-				mg.Spec.InitProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].Instances = reference.ToPtrValues(mrsp.ResolvedValues)
-				mg.Spec.InitProvider.Template[i3].Volumes[i4].CloudSQLInstance[i5].InstancesRefs = mrsp.ResolvedReferences
 
-			}
-		}
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Project),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.ProjectRef,
+			Selector:     mg.Spec.ForProvider.ProjectSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
 	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.Template[i3].Volumes); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.InitProvider.Template[i3].Volumes[i4].Gcs); i5++ {
-				{
-					m, l, err = apisresolver.GetManagedResource("storage.gcp.upbound.io", "v1beta2", "Bucket", "BucketList")
-					if err != nil {
-						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-					}
-					rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-						CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Template[i3].Volumes[i4].Gcs[i5].Bucket),
-						Extract:      reference.ExternalName(),
-						Namespace:    mg.GetNamespace(),
-						Reference:    mg.Spec.InitProvider.Template[i3].Volumes[i4].Gcs[i5].BucketRef,
-						Selector:     mg.Spec.InitProvider.Template[i3].Volumes[i4].Gcs[i5].BucketSelector,
-						To:           reference.To{List: l, Managed: m},
-					})
-				}
-				if err != nil {
-					return errors.Wrap(err, "mg.Spec.InitProvider.Template[i3].Volumes[i4].Gcs[i5].Bucket")
-				}
-				mg.Spec.InitProvider.Template[i3].Volumes[i4].Gcs[i5].Bucket = reference.ToPtrValue(rsp.ResolvedValue)
-				mg.Spec.InitProvider.Template[i3].Volumes[i4].Gcs[i5].BucketRef = rsp.ResolvedReference
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.Project")
+	}
+	mg.Spec.ForProvider.Project = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.ProjectRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta2", "V2Job", "V2JobList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
 
-			}
-		}
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Location),
+			Extract:      resource.ExtractParamPath("location", false),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.LocationRef,
+			Selector:     mg.Spec.InitProvider.LocationSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
 	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.Template); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.Template[i3].Volumes); i4++ {
-			for i5 := 0; i5 < len(mg.Spec.InitProvider.Template[i3].Volumes[i4].Secret); i5++ {
-				{
-					m, l, err = apisresolver.GetManagedResource("secretmanager.gcp.upbound.io", "v1beta1", "Secret", "SecretList")
-					if err != nil {
-						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-					}
-					rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-						CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Template[i3].Volumes[i4].Secret[i5].Secret),
-						Extract:      reference.ExternalName(),
-						Namespace:    mg.GetNamespace(),
-						Reference:    mg.Spec.InitProvider.Template[i3].Volumes[i4].Secret[i5].SecretRef,
-						Selector:     mg.Spec.InitProvider.Template[i3].Volumes[i4].Secret[i5].SecretSelector,
-						To:           reference.To{List: l, Managed: m},
-					})
-				}
-				if err != nil {
-					return errors.Wrap(err, "mg.Spec.InitProvider.Template[i3].Volumes[i4].Secret[i5].Secret")
-				}
-				mg.Spec.InitProvider.Template[i3].Volumes[i4].Secret[i5].Secret = reference.ToPtrValue(rsp.ResolvedValue)
-				mg.Spec.InitProvider.Template[i3].Volumes[i4].Secret[i5].SecretRef = rsp.ResolvedReference
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.Location")
+	}
+	mg.Spec.InitProvider.Location = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.LocationRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudrun.gcp.upbound.io", "v1beta2", "V2Job", "V2JobList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
 
-			}
-		}
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Name),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.NameRef,
+			Selector:     mg.Spec.InitProvider.NameSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
 	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.Name")
+	}
+	mg.Spec.InitProvider.Name = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.NameRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Project),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.ProjectRef,
+			Selector:     mg.Spec.InitProvider.ProjectSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.Project")
+	}
+	mg.Spec.InitProvider.Project = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.ProjectRef = rsp.ResolvedReference
 
 	return nil
 }

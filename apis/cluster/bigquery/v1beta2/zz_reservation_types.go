@@ -10,7 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type AutoscaleInitParameters struct {
@@ -96,6 +96,14 @@ type ReservationInitParameters struct {
 	// capacity specified above at most.
 	IgnoreIdleSlots *bool `json:"ignoreIdleSlots,omitempty" tf:"ignore_idle_slots,omitempty"`
 
+	// The labels associated with this reservation. You can use these to
+	// organize and group your reservations.
+	// +mapType=granular
+	Labels map[string]*string `json:"labels,omitempty" tf:"labels,omitempty"`
+
+	// The reservation group that this reservation belongs to.
+	ReservationGroup *string `json:"reservationGroup,omitempty" tf:"reservation_group,omitempty"`
+
 	// The current location of the reservation's secondary replica. This field is only set for
 	// reservations using the managed disaster recovery feature. Users can set this in create
 	// reservation calls to create a failover reservation or in update reservation calls to convert
@@ -116,8 +124,16 @@ type ReservationObservation struct {
 	// Maximum number of queries that are allowed to run concurrently in this reservation. This is a soft limit due to asynchronous nature of the system and various optimizations for small queries. Default value is 0 which means that concurrency will be automatically set based on the reservation size.
 	Concurrency *float64 `json:"concurrency,omitempty" tf:"concurrency,omitempty"`
 
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
+
 	// The edition type. Valid values are STANDARD, ENTERPRISE, ENTERPRISE_PLUS
 	Edition *string `json:"edition,omitempty" tf:"edition,omitempty"`
+
+	// for all of the labels present on the resource.
+	// +mapType=granular
+	EffectiveLabels map[string]*string `json:"effectiveLabels,omitempty" tf:"effective_labels,omitempty"`
 
 	// an identifier for the resource with format projects/{{project}}/locations/{{location}}/reservations/{{name}}
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
@@ -126,6 +142,11 @@ type ReservationObservation struct {
 	// the same admin project. If true, a query using this reservation will execute with the slot
 	// capacity specified above at most.
 	IgnoreIdleSlots *bool `json:"ignoreIdleSlots,omitempty" tf:"ignore_idle_slots,omitempty"`
+
+	// The labels associated with this reservation. You can use these to
+	// organize and group your reservations.
+	// +mapType=granular
+	Labels map[string]*string `json:"labels,omitempty" tf:"labels,omitempty"`
 
 	// The geographic location where the transfer config should reside.
 	// Examples: US, EU, asia-northeast1. The default value is US.
@@ -153,6 +174,9 @@ type ReservationObservation struct {
 	// Structure is documented below.
 	ReplicationStatus []ReplicationStatusObservation `json:"replicationStatus,omitempty" tf:"replication_status,omitempty"`
 
+	// The reservation group that this reservation belongs to.
+	ReservationGroup *string `json:"reservationGroup,omitempty" tf:"reservation_group,omitempty"`
+
 	// The current location of the reservation's secondary replica. This field is only set for
 	// reservations using the managed disaster recovery feature. Users can set this in create
 	// reservation calls to create a failover reservation or in update reservation calls to convert
@@ -162,6 +186,11 @@ type ReservationObservation struct {
 	// Minimum slots available to this reservation. A slot is a unit of computational power in BigQuery, and serves as the
 	// unit of parallelism. Queries using this reservation might use more slots during runtime if ignoreIdleSlots is set to false.
 	SlotCapacity *float64 `json:"slotCapacity,omitempty" tf:"slot_capacity,omitempty"`
+
+	// The combination of labels configured directly on the resource
+	// and default labels configured on the provider.
+	// +mapType=granular
+	TerraformLabels map[string]*string `json:"terraformLabels,omitempty" tf:"terraform_labels,omitempty"`
 }
 
 type ReservationParameters struct {
@@ -185,6 +214,12 @@ type ReservationParameters struct {
 	// +kubebuilder:validation:Optional
 	IgnoreIdleSlots *bool `json:"ignoreIdleSlots,omitempty" tf:"ignore_idle_slots,omitempty"`
 
+	// The labels associated with this reservation. You can use these to
+	// organize and group your reservations.
+	// +kubebuilder:validation:Optional
+	// +mapType=granular
+	Labels map[string]*string `json:"labels,omitempty" tf:"labels,omitempty"`
+
 	// The geographic location where the transfer config should reside.
 	// Examples: US, EU, asia-northeast1. The default value is US.
 	// +kubebuilder:validation:Optional
@@ -194,6 +229,10 @@ type ReservationParameters struct {
 	// If it is not provided, the provider project is used.
 	// +kubebuilder:validation:Optional
 	Project *string `json:"project,omitempty" tf:"project,omitempty"`
+
+	// The reservation group that this reservation belongs to.
+	// +kubebuilder:validation:Optional
+	ReservationGroup *string `json:"reservationGroup,omitempty" tf:"reservation_group,omitempty"`
 
 	// The current location of the reservation's secondary replica. This field is only set for
 	// reservations using the managed disaster recovery feature. Users can set this in create
@@ -210,8 +249,8 @@ type ReservationParameters struct {
 
 // ReservationSpec defines the desired state of Reservation
 type ReservationSpec struct {
-	v1.ResourceSpec `json:",inline"`
-	ForProvider     ReservationParameters `json:"forProvider"`
+	v2.ClusterManagedResourceSpec `json:",inline"`
+	ForProvider                   ReservationParameters `json:"forProvider"`
 	// THIS IS A BETA FIELD. It will be honored
 	// unless the Management Policies feature flag is disabled.
 	// InitProvider holds the same fields as ForProvider, with the exception
@@ -227,12 +266,13 @@ type ReservationSpec struct {
 
 // ReservationStatus defines the observed state of Reservation.
 type ReservationStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        ReservationObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               ReservationObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +kubebuilder:storageversion
 
 // Reservation is the Schema for the Reservations API. A reservation is a mechanism used to guarantee BigQuery slots to users.
 // +kubebuilder:printcolumn:name="SYNCED",type="string",JSONPath=".status.conditions[?(@.type=='Synced')].status"

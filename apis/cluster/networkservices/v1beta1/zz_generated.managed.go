@@ -5,54 +5,154 @@
 
 package v1beta1
 
-import xpv1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+import xpv2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 
 // GetCondition of this Gateway.
-func (mg *Gateway) GetCondition(ct xpv1.ConditionType) xpv1.Condition {
+func (mg *Gateway) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
 // GetDeletionPolicy of this Gateway.
-func (mg *Gateway) GetDeletionPolicy() xpv1.DeletionPolicy {
+func (mg *Gateway) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
 // GetManagementPolicies of this Gateway.
-func (mg *Gateway) GetManagementPolicies() xpv1.ManagementPolicies {
+func (mg *Gateway) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
 // GetProviderConfigReference of this Gateway.
-func (mg *Gateway) GetProviderConfigReference() *xpv1.Reference {
+func (mg *Gateway) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
 // GetWriteConnectionSecretToReference of this Gateway.
-func (mg *Gateway) GetWriteConnectionSecretToReference() *xpv1.SecretReference {
+func (mg *Gateway) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
 // SetConditions of this Gateway.
-func (mg *Gateway) SetConditions(c ...xpv1.Condition) {
+func (mg *Gateway) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
 // SetDeletionPolicy of this Gateway.
-func (mg *Gateway) SetDeletionPolicy(r xpv1.DeletionPolicy) {
+func (mg *Gateway) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
 // SetManagementPolicies of this Gateway.
-func (mg *Gateway) SetManagementPolicies(r xpv1.ManagementPolicies) {
+func (mg *Gateway) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
 // SetProviderConfigReference of this Gateway.
-func (mg *Gateway) SetProviderConfigReference(r *xpv1.Reference) {
+func (mg *Gateway) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
 // SetWriteConnectionSecretToReference of this Gateway.
-func (mg *Gateway) SetWriteConnectionSecretToReference(r *xpv1.SecretReference) {
+func (mg *Gateway) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
+// GetCondition of this LBTrafficExtension.
+func (mg *LBTrafficExtension) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetDeletionPolicy of this LBTrafficExtension.
+func (mg *LBTrafficExtension) GetDeletionPolicy() xpv2.DeletionPolicy {
+	return mg.Spec.DeletionPolicy
+}
+
+// GetManagementPolicies of this LBTrafficExtension.
+func (mg *LBTrafficExtension) GetManagementPolicies() xpv2.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this LBTrafficExtension.
+func (mg *LBTrafficExtension) GetProviderConfigReference() *xpv2.Reference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this LBTrafficExtension.
+func (mg *LBTrafficExtension) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this LBTrafficExtension.
+func (mg *LBTrafficExtension) SetConditions(c ...xpv2.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetDeletionPolicy of this LBTrafficExtension.
+func (mg *LBTrafficExtension) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+	mg.Spec.DeletionPolicy = r
+}
+
+// SetManagementPolicies of this LBTrafficExtension.
+func (mg *LBTrafficExtension) SetManagementPolicies(r xpv2.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this LBTrafficExtension.
+func (mg *LBTrafficExtension) SetProviderConfigReference(r *xpv2.Reference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this LBTrafficExtension.
+func (mg *LBTrafficExtension) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
+// GetCondition of this WasmPlugin.
+func (mg *WasmPlugin) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetDeletionPolicy of this WasmPlugin.
+func (mg *WasmPlugin) GetDeletionPolicy() xpv2.DeletionPolicy {
+	return mg.Spec.DeletionPolicy
+}
+
+// GetManagementPolicies of this WasmPlugin.
+func (mg *WasmPlugin) GetManagementPolicies() xpv2.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this WasmPlugin.
+func (mg *WasmPlugin) GetProviderConfigReference() *xpv2.Reference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this WasmPlugin.
+func (mg *WasmPlugin) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this WasmPlugin.
+func (mg *WasmPlugin) SetConditions(c ...xpv2.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetDeletionPolicy of this WasmPlugin.
+func (mg *WasmPlugin) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+	mg.Spec.DeletionPolicy = r
+}
+
+// SetManagementPolicies of this WasmPlugin.
+func (mg *WasmPlugin) SetManagementPolicies(r xpv2.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this WasmPlugin.
+func (mg *WasmPlugin) SetProviderConfigReference(r *xpv2.Reference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this WasmPlugin.
+func (mg *WasmPlugin) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }

@@ -8,3 +8,9 @@ package v1beta1
 
 // Hub marks this type as a conversion hub.
 func (tr *Gateway) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *LBTrafficExtension) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *WasmPlugin) Hub() {}

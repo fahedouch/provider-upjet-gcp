@@ -7,9 +7,6 @@
 package v1beta1
 
 // Hub marks this type as a conversion hub.
-func (tr *Bucket) Hub() {}
-
-// Hub marks this type as a conversion hub.
 func (tr *BucketAccessControl) Hub() {}
 
 // Hub marks this type as a conversion hub.
@@ -32,6 +29,9 @@ func (tr *DefaultObjectACL) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *HMACKey) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *InsightsReportConfig) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *ManagedFolder) Hub() {}

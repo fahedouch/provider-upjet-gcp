@@ -24,9 +24,10 @@ spec:
         testing.upbound.io/example-name: certificate_map
     matcher: PRIMARY
 
+
 ---
 
-apiVersion: certificatemanager.gcp.upbound.io/v1beta1
+apiVersion: certificatemanager.gcp.upbound.io/v1beta2
 kind: Certificate
 metadata:
   annotations:
@@ -39,13 +40,14 @@ spec:
   forProvider:
     description: The default cert
     managed:
-    - dnsAuthorizationsRefs:
+      dnsAuthorizationsRefs:
       - name: instance
       - name: instance2
       domainsRefs:
       - name: instance
       - name: instance2
     scope: DEFAULT
+
 
 ---
 
@@ -64,6 +66,7 @@ spec:
       acc-test: "true"
       terraform: "true"
 
+
 ---
 
 apiVersion: certificatemanager.gcp.upbound.io/v1beta1
@@ -78,6 +81,7 @@ spec:
   forProvider:
     description: The default dnss
     domain: subdomain.hashicorptest.com
+
 
 ---
 

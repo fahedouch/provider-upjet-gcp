@@ -19,6 +19,7 @@ spec:
         target: 0.5
       maxReplicas: 5
       minReplicas: 1
+      stabilizationPeriod: 300
     region: us-central1
     targetSelector:
       matchLabels:
@@ -39,7 +40,7 @@ spec:
   forProvider:
     disk:
     - diskSizeGb: 250
-      sourceImage: debian-cloud/debian-11
+      sourceImage: debian-cloud/debian-13
     machineType: e2-standard-4
     name: my-instance-template
     networkInterface:

@@ -10,8 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
-	v2 "github.com/crossplane/crossplane-runtime/v2/apis/common/v2"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type AptRepositoryInitParameters struct {
@@ -100,17 +99,17 @@ type CleanupPoliciesParameters struct {
 type CommonRepositoryInitParameters struct {
 
 	// Specific uri to the registry, e.g. "https://registry-1.docker.io"
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/artifact/v1beta1.RegistryRepository
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/artifact/v1beta1.RegistryRepository
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	URI *string `json:"uri,omitempty" tf:"uri,omitempty"`
 
 	// Reference to a RegistryRepository in artifact to populate uri.
 	// +kubebuilder:validation:Optional
-	URIRef *v1.NamespacedReference `json:"uriRef,omitempty" tf:"-"`
+	URIRef *v2.NamespacedReference `json:"uriRef,omitempty" tf:"-"`
 
 	// Selector for a RegistryRepository in artifact to populate uri.
 	// +kubebuilder:validation:Optional
-	URISelector *v1.NamespacedSelector `json:"uriSelector,omitempty" tf:"-"`
+	URISelector *v2.NamespacedSelector `json:"uriSelector,omitempty" tf:"-"`
 }
 
 type CommonRepositoryObservation struct {
@@ -122,18 +121,18 @@ type CommonRepositoryObservation struct {
 type CommonRepositoryParameters struct {
 
 	// Specific uri to the registry, e.g. "https://registry-1.docker.io"
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/artifact/v1beta1.RegistryRepository
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/artifact/v1beta1.RegistryRepository
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	URI *string `json:"uri,omitempty" tf:"uri,omitempty"`
 
 	// Reference to a RegistryRepository in artifact to populate uri.
 	// +kubebuilder:validation:Optional
-	URIRef *v1.NamespacedReference `json:"uriRef,omitempty" tf:"-"`
+	URIRef *v2.NamespacedReference `json:"uriRef,omitempty" tf:"-"`
 
 	// Selector for a RegistryRepository in artifact to populate uri.
 	// +kubebuilder:validation:Optional
-	URISelector *v1.NamespacedSelector `json:"uriSelector,omitempty" tf:"-"`
+	URISelector *v2.NamespacedSelector `json:"uriSelector,omitempty" tf:"-"`
 }
 
 type ConditionInitParameters struct {
@@ -405,6 +404,15 @@ type MostRecentVersionsParameters struct {
 	PackageNamePrefixes []*string `json:"packageNamePrefixes,omitempty" tf:"package_name_prefixes,omitempty"`
 }
 
+type NoCacheInitParameters struct {
+}
+
+type NoCacheObservation struct {
+}
+
+type NoCacheParameters struct {
+}
+
 type NpmRepositoryCustomRepositoryInitParameters struct {
 
 	// Specific uri to the registry, e.g. "https://registry-1.docker.io"
@@ -629,6 +637,10 @@ type RegistryRepositoryObservation struct {
 	// The time when the repository was created.
 	CreateTime *string `json:"createTime,omitempty" tf:"create_time,omitempty"`
 
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
+
 	// The user-provided description of the repository.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
@@ -689,6 +701,9 @@ type RegistryRepositoryObservation struct {
 	// The ID of the project in which the resource belongs.
 	// If it is not provided, the provider project is used.
 	Project *string `json:"project,omitempty" tf:"project,omitempty"`
+
+	// The repository endpoint, for example: us-docker.pkg.dev/my-proj/my-repo.
+	RegistryURI *string `json:"registryUri,omitempty" tf:"registry_uri,omitempty"`
 
 	// Configuration specific for a Remote Repository.
 	// Structure is documented below.
@@ -826,6 +841,9 @@ type RemoteRepositoryConfigInitParameters struct {
 	// Structure is documented below.
 	MavenRepository *MavenRepositoryInitParameters `json:"mavenRepository,omitempty" tf:"maven_repository,omitempty"`
 
+	// The repository will act as a non-caching proxy (connector mode).
+	NoCache *NoCacheInitParameters `json:"noCache,omitempty" tf:"no_cache,omitempty"`
+
 	// Specific settings for an Npm remote repository.
 	// Structure is documented below.
 	NpmRepository *NpmRepositoryInitParameters `json:"npmRepository,omitempty" tf:"npm_repository,omitempty"`
@@ -867,6 +885,9 @@ type RemoteRepositoryConfigObservation struct {
 	// Specific settings for a Maven remote repository.
 	// Structure is documented below.
 	MavenRepository *MavenRepositoryObservation `json:"mavenRepository,omitempty" tf:"maven_repository,omitempty"`
+
+	// The repository will act as a non-caching proxy (connector mode).
+	NoCache *NoCacheParameters `json:"noCache,omitempty" tf:"no_cache,omitempty"`
 
 	// Specific settings for an Npm remote repository.
 	// Structure is documented below.
@@ -915,6 +936,10 @@ type RemoteRepositoryConfigParameters struct {
 	// Structure is documented below.
 	// +kubebuilder:validation:Optional
 	MavenRepository *MavenRepositoryParameters `json:"mavenRepository,omitempty" tf:"maven_repository,omitempty"`
+
+	// The repository will act as a non-caching proxy (connector mode).
+	// +kubebuilder:validation:Optional
+	NoCache *NoCacheParameters `json:"noCache,omitempty" tf:"no_cache,omitempty"`
 
 	// Specific settings for an Npm remote repository.
 	// Structure is documented below.
@@ -969,17 +994,17 @@ type UpstreamPoliciesInitParameters struct {
 
 	// A reference to the repository resource, for example:
 	// "projects/p1/locations/us-central1/repository/repo1".
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/artifact/v1beta1.RegistryRepository
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/artifact/v1beta1.RegistryRepository
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	Repository *string `json:"repository,omitempty" tf:"repository,omitempty"`
 
 	// Reference to a RegistryRepository in artifact to populate repository.
 	// +kubebuilder:validation:Optional
-	RepositoryRef *v1.NamespacedReference `json:"repositoryRef,omitempty" tf:"-"`
+	RepositoryRef *v2.NamespacedReference `json:"repositoryRef,omitempty" tf:"-"`
 
 	// Selector for a RegistryRepository in artifact to populate repository.
 	// +kubebuilder:validation:Optional
-	RepositorySelector *v1.NamespacedSelector `json:"repositorySelector,omitempty" tf:"-"`
+	RepositorySelector *v2.NamespacedSelector `json:"repositorySelector,omitempty" tf:"-"`
 }
 
 type UpstreamPoliciesObservation struct {
@@ -1007,18 +1032,18 @@ type UpstreamPoliciesParameters struct {
 
 	// A reference to the repository resource, for example:
 	// "projects/p1/locations/us-central1/repository/repo1".
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/artifact/v1beta1.RegistryRepository
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/artifact/v1beta1.RegistryRepository
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	Repository *string `json:"repository,omitempty" tf:"repository,omitempty"`
 
 	// Reference to a RegistryRepository in artifact to populate repository.
 	// +kubebuilder:validation:Optional
-	RepositoryRef *v1.NamespacedReference `json:"repositoryRef,omitempty" tf:"-"`
+	RepositoryRef *v2.NamespacedReference `json:"repositoryRef,omitempty" tf:"-"`
 
 	// Selector for a RegistryRepository in artifact to populate repository.
 	// +kubebuilder:validation:Optional
-	RepositorySelector *v1.NamespacedSelector `json:"repositorySelector,omitempty" tf:"-"`
+	RepositorySelector *v2.NamespacedSelector `json:"repositorySelector,omitempty" tf:"-"`
 }
 
 type UsernamePasswordCredentialsInitParameters struct {
@@ -1026,17 +1051,17 @@ type UsernamePasswordCredentialsInitParameters struct {
 	// The Secret Manager key version that holds the password to access the
 	// remote repository. Must be in the format of
 	// projects/{project}/secrets/{secret}/versions/{version}.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/secretmanager/v1beta1.SecretVersion
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/secretmanager/v1beta1.SecretVersion
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	PasswordSecretVersion *string `json:"passwordSecretVersion,omitempty" tf:"password_secret_version,omitempty"`
 
 	// Reference to a SecretVersion in secretmanager to populate passwordSecretVersion.
 	// +kubebuilder:validation:Optional
-	PasswordSecretVersionRef *v1.NamespacedReference `json:"passwordSecretVersionRef,omitempty" tf:"-"`
+	PasswordSecretVersionRef *v2.NamespacedReference `json:"passwordSecretVersionRef,omitempty" tf:"-"`
 
 	// Selector for a SecretVersion in secretmanager to populate passwordSecretVersion.
 	// +kubebuilder:validation:Optional
-	PasswordSecretVersionSelector *v1.NamespacedSelector `json:"passwordSecretVersionSelector,omitempty" tf:"-"`
+	PasswordSecretVersionSelector *v2.NamespacedSelector `json:"passwordSecretVersionSelector,omitempty" tf:"-"`
 
 	// The username to access the remote repository.
 	Username *string `json:"username,omitempty" tf:"username,omitempty"`
@@ -1058,18 +1083,18 @@ type UsernamePasswordCredentialsParameters struct {
 	// The Secret Manager key version that holds the password to access the
 	// remote repository. Must be in the format of
 	// projects/{project}/secrets/{secret}/versions/{version}.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/secretmanager/v1beta1.SecretVersion
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/secretmanager/v1beta1.SecretVersion
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	// +kubebuilder:validation:Optional
 	PasswordSecretVersion *string `json:"passwordSecretVersion,omitempty" tf:"password_secret_version,omitempty"`
 
 	// Reference to a SecretVersion in secretmanager to populate passwordSecretVersion.
 	// +kubebuilder:validation:Optional
-	PasswordSecretVersionRef *v1.NamespacedReference `json:"passwordSecretVersionRef,omitempty" tf:"-"`
+	PasswordSecretVersionRef *v2.NamespacedReference `json:"passwordSecretVersionRef,omitempty" tf:"-"`
 
 	// Selector for a SecretVersion in secretmanager to populate passwordSecretVersion.
 	// +kubebuilder:validation:Optional
-	PasswordSecretVersionSelector *v1.NamespacedSelector `json:"passwordSecretVersionSelector,omitempty" tf:"-"`
+	PasswordSecretVersionSelector *v2.NamespacedSelector `json:"passwordSecretVersionSelector,omitempty" tf:"-"`
 
 	// The username to access the remote repository.
 	// +kubebuilder:validation:Optional
@@ -1204,8 +1229,8 @@ type RegistryRepositorySpec struct {
 
 // RegistryRepositoryStatus defines the observed state of RegistryRepository.
 type RegistryRepositoryStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        RegistryRepositoryObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               RegistryRepositoryObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true

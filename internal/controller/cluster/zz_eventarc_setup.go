@@ -9,9 +9,9 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	channel "github.com/upbound/provider-gcp/v2/internal/controller/cluster/eventarc/channel"
-	googlechannelconfig "github.com/upbound/provider-gcp/v2/internal/controller/cluster/eventarc/googlechannelconfig"
-	trigger "github.com/upbound/provider-gcp/v2/internal/controller/cluster/eventarc/trigger"
+	channel "github.com/upbound/provider-gcp/v3/internal/controller/cluster/eventarc/channel"
+	googlechannelconfig "github.com/upbound/provider-gcp/v3/internal/controller/cluster/eventarc/googlechannelconfig"
+	trigger "github.com/upbound/provider-gcp/v3/internal/controller/cluster/eventarc/trigger"
 )
 
 // Setup_eventarc creates all controllers with the supplied logger and adds them to
@@ -38,6 +38,20 @@ func SetupGated_eventarc(mgr ctrl.Manager, o controller.Options) error {
 		trigger.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_eventarc registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_eventarc(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		channel.SetupWebhookWithManager,
+		googlechannelconfig.SetupWebhookWithManager,
+		trigger.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

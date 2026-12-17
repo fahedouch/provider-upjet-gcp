@@ -9,8 +9,8 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	membership "github.com/upbound/provider-gcp/v2/internal/controller/cluster/gkehub/membership"
-	membershipiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/gkehub/membershipiammember"
+	membership "github.com/upbound/provider-gcp/v3/internal/controller/cluster/gkehub/membership"
+	membershipiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/gkehub/membershipiammember"
 )
 
 // Setup_gkehub creates all controllers with the supplied logger and adds them to
@@ -35,6 +35,19 @@ func SetupGated_gkehub(mgr ctrl.Manager, o controller.Options) error {
 		membershipiammember.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_gkehub registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_gkehub(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		membership.SetupWebhookWithManager,
+		membershipiammember.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

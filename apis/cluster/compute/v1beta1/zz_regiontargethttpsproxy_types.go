@@ -10,7 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type RegionTargetHTTPSProxyInitParameters struct {
@@ -37,16 +37,16 @@ type RegionTargetHTTPSProxyInitParameters struct {
 	// URLs to SslCertificate resources that are used to authenticate connections between users and the load balancer.
 	// At least one SSL certificate must be specified. Currently, you may specify up to 15 SSL certificates.
 	// sslCertificates do not apply when the load balancing scheme is set to INTERNAL_SELF_MANAGED.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.RegionSSLCertificate
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.RegionSSLCertificate
 	SSLCertificates []*string `json:"sslCertificates,omitempty" tf:"ssl_certificates,omitempty"`
 
 	// References to RegionSSLCertificate in compute to populate sslCertificates.
 	// +kubebuilder:validation:Optional
-	SSLCertificatesRefs []v1.Reference `json:"sslCertificatesRefs,omitempty" tf:"-"`
+	SSLCertificatesRefs []v2.Reference `json:"sslCertificatesRefs,omitempty" tf:"-"`
 
 	// Selector for a list of RegionSSLCertificate in compute to populate sslCertificates.
 	// +kubebuilder:validation:Optional
-	SSLCertificatesSelector *v1.Selector `json:"sslCertificatesSelector,omitempty" tf:"-"`
+	SSLCertificatesSelector *v2.Selector `json:"sslCertificatesSelector,omitempty" tf:"-"`
 
 	// A reference to the Region SslPolicy resource that will be associated with
 	// the TargetHttpsProxy resource. If not set, the TargetHttpsProxy
@@ -66,21 +66,31 @@ type RegionTargetHTTPSProxyInitParameters struct {
 	// deleting or recreating a referenced ServerTlsPolicy resource, you will
 	// receive a resourceInUseByAnotherResource error. Use lifecycle.create_before_destroy
 	// within the ServerTlsPolicy resource to avoid this.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/networksecurity/v1beta1.ServerTLSPolicy
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	ServerTLSPolicy *string `json:"serverTlsPolicy,omitempty" tf:"server_tls_policy,omitempty"`
+
+	// Reference to a ServerTLSPolicy in networksecurity to populate serverTlsPolicy.
+	// +kubebuilder:validation:Optional
+	ServerTLSPolicyRef *v2.Reference `json:"serverTlsPolicyRef,omitempty" tf:"-"`
+
+	// Selector for a ServerTLSPolicy in networksecurity to populate serverTlsPolicy.
+	// +kubebuilder:validation:Optional
+	ServerTLSPolicySelector *v2.Selector `json:"serverTlsPolicySelector,omitempty" tf:"-"`
 
 	// A reference to the RegionUrlMap resource that defines the mapping from URL
 	// to the RegionBackendService.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta2.RegionURLMap
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta2.RegionURLMap
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	URLMap *string `json:"urlMap,omitempty" tf:"url_map,omitempty"`
 
 	// Reference to a RegionURLMap in compute to populate urlMap.
 	// +kubebuilder:validation:Optional
-	URLMapRef *v1.Reference `json:"urlMapRef,omitempty" tf:"-"`
+	URLMapRef *v2.Reference `json:"urlMapRef,omitempty" tf:"-"`
 
 	// Selector for a RegionURLMap in compute to populate urlMap.
 	// +kubebuilder:validation:Optional
-	URLMapSelector *v1.Selector `json:"urlMapSelector,omitempty" tf:"-"`
+	URLMapSelector *v2.Selector `json:"urlMapSelector,omitempty" tf:"-"`
 }
 
 type RegionTargetHTTPSProxyObservation struct {
@@ -92,6 +102,10 @@ type RegionTargetHTTPSProxyObservation struct {
 
 	// Creation timestamp in RFC3339 text format.
 	CreationTimestamp *string `json:"creationTimestamp,omitempty" tf:"creation_timestamp,omitempty"`
+
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
 
 	// An optional description of this resource.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
@@ -183,17 +197,17 @@ type RegionTargetHTTPSProxyParameters struct {
 	// URLs to SslCertificate resources that are used to authenticate connections between users and the load balancer.
 	// At least one SSL certificate must be specified. Currently, you may specify up to 15 SSL certificates.
 	// sslCertificates do not apply when the load balancing scheme is set to INTERNAL_SELF_MANAGED.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.RegionSSLCertificate
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.RegionSSLCertificate
 	// +kubebuilder:validation:Optional
 	SSLCertificates []*string `json:"sslCertificates,omitempty" tf:"ssl_certificates,omitempty"`
 
 	// References to RegionSSLCertificate in compute to populate sslCertificates.
 	// +kubebuilder:validation:Optional
-	SSLCertificatesRefs []v1.Reference `json:"sslCertificatesRefs,omitempty" tf:"-"`
+	SSLCertificatesRefs []v2.Reference `json:"sslCertificatesRefs,omitempty" tf:"-"`
 
 	// Selector for a list of RegionSSLCertificate in compute to populate sslCertificates.
 	// +kubebuilder:validation:Optional
-	SSLCertificatesSelector *v1.Selector `json:"sslCertificatesSelector,omitempty" tf:"-"`
+	SSLCertificatesSelector *v2.Selector `json:"sslCertificatesSelector,omitempty" tf:"-"`
 
 	// A reference to the Region SslPolicy resource that will be associated with
 	// the TargetHttpsProxy resource. If not set, the TargetHttpsProxy
@@ -214,29 +228,39 @@ type RegionTargetHTTPSProxyParameters struct {
 	// deleting or recreating a referenced ServerTlsPolicy resource, you will
 	// receive a resourceInUseByAnotherResource error. Use lifecycle.create_before_destroy
 	// within the ServerTlsPolicy resource to avoid this.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/networksecurity/v1beta1.ServerTLSPolicy
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	ServerTLSPolicy *string `json:"serverTlsPolicy,omitempty" tf:"server_tls_policy,omitempty"`
 
+	// Reference to a ServerTLSPolicy in networksecurity to populate serverTlsPolicy.
+	// +kubebuilder:validation:Optional
+	ServerTLSPolicyRef *v2.Reference `json:"serverTlsPolicyRef,omitempty" tf:"-"`
+
+	// Selector for a ServerTLSPolicy in networksecurity to populate serverTlsPolicy.
+	// +kubebuilder:validation:Optional
+	ServerTLSPolicySelector *v2.Selector `json:"serverTlsPolicySelector,omitempty" tf:"-"`
+
 	// A reference to the RegionUrlMap resource that defines the mapping from URL
 	// to the RegionBackendService.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta2.RegionURLMap
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta2.RegionURLMap
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	URLMap *string `json:"urlMap,omitempty" tf:"url_map,omitempty"`
 
 	// Reference to a RegionURLMap in compute to populate urlMap.
 	// +kubebuilder:validation:Optional
-	URLMapRef *v1.Reference `json:"urlMapRef,omitempty" tf:"-"`
+	URLMapRef *v2.Reference `json:"urlMapRef,omitempty" tf:"-"`
 
 	// Selector for a RegionURLMap in compute to populate urlMap.
 	// +kubebuilder:validation:Optional
-	URLMapSelector *v1.Selector `json:"urlMapSelector,omitempty" tf:"-"`
+	URLMapSelector *v2.Selector `json:"urlMapSelector,omitempty" tf:"-"`
 }
 
 // RegionTargetHTTPSProxySpec defines the desired state of RegionTargetHTTPSProxy
 type RegionTargetHTTPSProxySpec struct {
-	v1.ResourceSpec `json:",inline"`
-	ForProvider     RegionTargetHTTPSProxyParameters `json:"forProvider"`
+	v2.ClusterManagedResourceSpec `json:",inline"`
+	ForProvider                   RegionTargetHTTPSProxyParameters `json:"forProvider"`
 	// THIS IS A BETA FIELD. It will be honored
 	// unless the Management Policies feature flag is disabled.
 	// InitProvider holds the same fields as ForProvider, with the exception
@@ -252,8 +276,8 @@ type RegionTargetHTTPSProxySpec struct {
 
 // RegionTargetHTTPSProxyStatus defines the observed state of RegionTargetHTTPSProxy.
 type RegionTargetHTTPSProxyStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        RegionTargetHTTPSProxyObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               RegionTargetHTTPSProxyObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true

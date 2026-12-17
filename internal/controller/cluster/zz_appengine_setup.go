@@ -9,11 +9,11 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	application "github.com/upbound/provider-gcp/v2/internal/controller/cluster/appengine/application"
-	applicationurldispatchrules "github.com/upbound/provider-gcp/v2/internal/controller/cluster/appengine/applicationurldispatchrules"
-	firewallrule "github.com/upbound/provider-gcp/v2/internal/controller/cluster/appengine/firewallrule"
-	servicenetworksettings "github.com/upbound/provider-gcp/v2/internal/controller/cluster/appengine/servicenetworksettings"
-	standardappversion "github.com/upbound/provider-gcp/v2/internal/controller/cluster/appengine/standardappversion"
+	application "github.com/upbound/provider-gcp/v3/internal/controller/cluster/appengine/application"
+	applicationurldispatchrules "github.com/upbound/provider-gcp/v3/internal/controller/cluster/appengine/applicationurldispatchrules"
+	firewallrule "github.com/upbound/provider-gcp/v3/internal/controller/cluster/appengine/firewallrule"
+	servicenetworksettings "github.com/upbound/provider-gcp/v3/internal/controller/cluster/appengine/servicenetworksettings"
+	standardappversion "github.com/upbound/provider-gcp/v3/internal/controller/cluster/appengine/standardappversion"
 )
 
 // Setup_appengine creates all controllers with the supplied logger and adds them to
@@ -44,6 +44,22 @@ func SetupGated_appengine(mgr ctrl.Manager, o controller.Options) error {
 		standardappversion.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_appengine registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_appengine(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		application.SetupWebhookWithManager,
+		applicationurldispatchrules.SetupWebhookWithManager,
+		firewallrule.SetupWebhookWithManager,
+		servicenetworksettings.SetupWebhookWithManager,
+		standardappversion.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

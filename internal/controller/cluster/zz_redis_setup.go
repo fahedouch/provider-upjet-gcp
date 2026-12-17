@@ -9,9 +9,9 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	cluster "github.com/upbound/provider-gcp/v2/internal/controller/cluster/redis/cluster"
-	clusterusercreatedconnections "github.com/upbound/provider-gcp/v2/internal/controller/cluster/redis/clusterusercreatedconnections"
-	instance "github.com/upbound/provider-gcp/v2/internal/controller/cluster/redis/instance"
+	cluster "github.com/upbound/provider-gcp/v3/internal/controller/cluster/redis/cluster"
+	clusterusercreatedconnections "github.com/upbound/provider-gcp/v3/internal/controller/cluster/redis/clusterusercreatedconnections"
+	instance "github.com/upbound/provider-gcp/v3/internal/controller/cluster/redis/instance"
 )
 
 // Setup_redis creates all controllers with the supplied logger and adds them to
@@ -38,6 +38,20 @@ func SetupGated_redis(mgr ctrl.Manager, o controller.Options) error {
 		instance.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_redis registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_redis(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		cluster.SetupWebhookWithManager,
+		clusterusercreatedconnections.SetupWebhookWithManager,
+		instance.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

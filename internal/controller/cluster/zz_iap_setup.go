@@ -9,13 +9,13 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	appengineserviceiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/iap/appengineserviceiammember"
-	appengineversioniammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/iap/appengineversioniammember"
-	tunneliammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/iap/tunneliammember"
-	webbackendserviceiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/iap/webbackendserviceiammember"
-	webiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/iap/webiammember"
-	webtypeappengineiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/iap/webtypeappengineiammember"
-	webtypecomputeiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/iap/webtypecomputeiammember"
+	appengineserviceiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/iap/appengineserviceiammember"
+	appengineversioniammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/iap/appengineversioniammember"
+	tunneliammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/iap/tunneliammember"
+	webbackendserviceiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/iap/webbackendserviceiammember"
+	webiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/iap/webiammember"
+	webtypeappengineiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/iap/webtypeappengineiammember"
+	webtypecomputeiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/iap/webtypecomputeiammember"
 )
 
 // Setup_iap creates all controllers with the supplied logger and adds them to
@@ -50,6 +50,24 @@ func SetupGated_iap(mgr ctrl.Manager, o controller.Options) error {
 		webtypecomputeiammember.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_iap registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_iap(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		appengineserviceiammember.SetupWebhookWithManager,
+		appengineversioniammember.SetupWebhookWithManager,
+		tunneliammember.SetupWebhookWithManager,
+		webbackendserviceiammember.SetupWebhookWithManager,
+		webiammember.SetupWebhookWithManager,
+		webtypeappengineiammember.SetupWebhookWithManager,
+		webtypecomputeiammember.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

@@ -7,8 +7,8 @@ package v1beta1
 
 import resource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 
-// GetItems of this DatasetList.
-func (l *DatasetList) GetItems() []resource.Managed {
+// GetItems of this ReasoningEngineIAMBindingList.
+func (l *ReasoningEngineIAMBindingList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -16,8 +16,8 @@ func (l *DatasetList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this FeaturestoreEntitytypeList.
-func (l *FeaturestoreEntitytypeList) GetItems() []resource.Managed {
+// GetItems of this ReasoningEngineIAMMemberList.
+func (l *ReasoningEngineIAMMemberList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -25,8 +25,8 @@ func (l *FeaturestoreEntitytypeList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this FeaturestoreList.
-func (l *FeaturestoreList) GetItems() []resource.Managed {
+// GetItems of this ReasoningEngineIAMPolicyList.
+func (l *ReasoningEngineIAMPolicyList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -34,8 +34,8 @@ func (l *FeaturestoreList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this TensorboardList.
-func (l *TensorboardList) GetItems() []resource.Managed {
+// GetItems of this ReasoningEngineList.
+func (l *ReasoningEngineList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]

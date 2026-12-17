@@ -10,14 +10,14 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type ArgumentsInitParameters struct {
 
 	// Defaults to FIXED_TYPE.
 	// Default value is FIXED_TYPE.
-	// Possible values are: FIXED_TYPE, ANY_TYPE.
+	// Possible values are: FIXED_TYPE, ANY_TYPE, FIXED_TABLE.
 	ArgumentKind *string `json:"argumentKind,omitempty" tf:"argument_kind,omitempty"`
 
 	// A JSON schema for the data type. Required unless argumentKind = ANY_TYPE.
@@ -35,13 +35,17 @@ type ArgumentsInitParameters struct {
 
 	// The name of this argument. Can be absent for function return argument.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// If argumentKind is FIXED_TABLE, a schema for the table type.
+	// Structure is documented below.
+	TableType *TableTypeInitParameters `json:"tableType,omitempty" tf:"table_type,omitempty"`
 }
 
 type ArgumentsObservation struct {
 
 	// Defaults to FIXED_TYPE.
 	// Default value is FIXED_TYPE.
-	// Possible values are: FIXED_TYPE, ANY_TYPE.
+	// Possible values are: FIXED_TYPE, ANY_TYPE, FIXED_TABLE.
 	ArgumentKind *string `json:"argumentKind,omitempty" tf:"argument_kind,omitempty"`
 
 	// A JSON schema for the data type. Required unless argumentKind = ANY_TYPE.
@@ -59,13 +63,17 @@ type ArgumentsObservation struct {
 
 	// The name of this argument. Can be absent for function return argument.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// If argumentKind is FIXED_TABLE, a schema for the table type.
+	// Structure is documented below.
+	TableType *TableTypeObservation `json:"tableType,omitempty" tf:"table_type,omitempty"`
 }
 
 type ArgumentsParameters struct {
 
 	// Defaults to FIXED_TYPE.
 	// Default value is FIXED_TYPE.
-	// Possible values are: FIXED_TYPE, ANY_TYPE.
+	// Possible values are: FIXED_TYPE, ANY_TYPE, FIXED_TABLE.
 	// +kubebuilder:validation:Optional
 	ArgumentKind *string `json:"argumentKind,omitempty" tf:"argument_kind,omitempty"`
 
@@ -87,6 +95,58 @@ type ArgumentsParameters struct {
 	// The name of this argument. Can be absent for function return argument.
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// If argumentKind is FIXED_TABLE, a schema for the table type.
+	// Structure is documented below.
+	// +kubebuilder:validation:Optional
+	TableType *TableTypeParameters `json:"tableType,omitempty" tf:"table_type,omitempty"`
+}
+
+type ColumnsInitParameters struct {
+
+	// The name of the column.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// A JSON schema for the data type of the column. Required unless argumentKind = ANY_TYPE.
+	// ~>NOTE: Because this field expects a JSON string, any changes to the string
+	// will create a diff, even if the JSON itself hasn't changed. If the API returns
+	// a different value for the same schema, e.g. it switched the order of values
+	// or replaced STRUCT field type with RECORD field type, we currently cannot
+	// suppress the recurring diff this causes. As a workaround, we recommend using
+	// the schema as returned by the API.
+	Type *string `json:"type,omitempty" tf:"type,omitempty"`
+}
+
+type ColumnsObservation struct {
+
+	// The name of the column.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// A JSON schema for the data type of the column. Required unless argumentKind = ANY_TYPE.
+	// ~>NOTE: Because this field expects a JSON string, any changes to the string
+	// will create a diff, even if the JSON itself hasn't changed. If the API returns
+	// a different value for the same schema, e.g. it switched the order of values
+	// or replaced STRUCT field type with RECORD field type, we currently cannot
+	// suppress the recurring diff this causes. As a workaround, we recommend using
+	// the schema as returned by the API.
+	Type *string `json:"type,omitempty" tf:"type,omitempty"`
+}
+
+type ColumnsParameters struct {
+
+	// The name of the column.
+	// +kubebuilder:validation:Optional
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// A JSON schema for the data type of the column. Required unless argumentKind = ANY_TYPE.
+	// ~>NOTE: Because this field expects a JSON string, any changes to the string
+	// will create a diff, even if the JSON itself hasn't changed. If the API returns
+	// a different value for the same schema, e.g. it switched the order of values
+	// or replaced STRUCT field type with RECORD field type, we currently cannot
+	// suppress the recurring diff this causes. As a workaround, we recommend using
+	// the schema as returned by the API.
+	// +kubebuilder:validation:Optional
+	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
 type RemoteFunctionOptionsInitParameters struct {
@@ -94,17 +154,17 @@ type RemoteFunctionOptionsInitParameters struct {
 	// Fully qualified name of the user-provided connection object which holds
 	// the authentication information to send requests to the remote service.
 	// Format: "projects/{projectId}/locations/{locationId}/connections/{connectionId}"
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/bigquery/v1beta2.Connection
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/bigquery/v1beta2.Connection
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	Connection *string `json:"connection,omitempty" tf:"connection,omitempty"`
 
 	// Reference to a Connection in bigquery to populate connection.
 	// +kubebuilder:validation:Optional
-	ConnectionRef *v1.Reference `json:"connectionRef,omitempty" tf:"-"`
+	ConnectionRef *v2.Reference `json:"connectionRef,omitempty" tf:"-"`
 
 	// Selector for a Connection in bigquery to populate connection.
 	// +kubebuilder:validation:Optional
-	ConnectionSelector *v1.Selector `json:"connectionSelector,omitempty" tf:"-"`
+	ConnectionSelector *v2.Selector `json:"connectionSelector,omitempty" tf:"-"`
 
 	// Endpoint of the user-provided remote service, e.g.
 	// https://us-east1-my_gcf_project.cloudfunctions.net/remote_add
@@ -152,18 +212,18 @@ type RemoteFunctionOptionsParameters struct {
 	// Fully qualified name of the user-provided connection object which holds
 	// the authentication information to send requests to the remote service.
 	// Format: "projects/{projectId}/locations/{locationId}/connections/{connectionId}"
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/bigquery/v1beta2.Connection
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/bigquery/v1beta2.Connection
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	// +kubebuilder:validation:Optional
 	Connection *string `json:"connection,omitempty" tf:"connection,omitempty"`
 
 	// Reference to a Connection in bigquery to populate connection.
 	// +kubebuilder:validation:Optional
-	ConnectionRef *v1.Reference `json:"connectionRef,omitempty" tf:"-"`
+	ConnectionRef *v2.Reference `json:"connectionRef,omitempty" tf:"-"`
 
 	// Selector for a Connection in bigquery to populate connection.
 	// +kubebuilder:validation:Optional
-	ConnectionSelector *v1.Selector `json:"connectionSelector,omitempty" tf:"-"`
+	ConnectionSelector *v2.Selector `json:"connectionSelector,omitempty" tf:"-"`
 
 	// Endpoint of the user-provided remote service, e.g.
 	// https://us-east1-my_gcf_project.cloudfunctions.net/remote_add
@@ -273,6 +333,10 @@ type RoutineObservation_2 struct {
 	// If language=SQL, it is the substring inside (but excluding) the parentheses.
 	DefinitionBody *string `json:"definitionBody,omitempty" tf:"definition_body,omitempty"`
 
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
+
 	// The description of the routine if defined.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
@@ -346,17 +410,17 @@ type RoutineParameters_2 struct {
 	DataGovernanceType *string `json:"dataGovernanceType,omitempty" tf:"data_governance_type,omitempty"`
 
 	// The ID of the dataset containing this routine
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/bigquery/v1beta2.Dataset
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/bigquery/v1beta2.Dataset
 	// +kubebuilder:validation:Optional
 	DatasetID *string `json:"datasetId,omitempty" tf:"dataset_id,omitempty"`
 
 	// Reference to a Dataset in bigquery to populate datasetId.
 	// +kubebuilder:validation:Optional
-	DatasetIDRef *v1.Reference `json:"datasetIdRef,omitempty" tf:"-"`
+	DatasetIDRef *v2.Reference `json:"datasetIdRef,omitempty" tf:"-"`
 
 	// Selector for a Dataset in bigquery to populate datasetId.
 	// +kubebuilder:validation:Optional
-	DatasetIDSelector *v1.Selector `json:"datasetIdSelector,omitempty" tf:"-"`
+	DatasetIDSelector *v2.Selector `json:"datasetIdSelector,omitempty" tf:"-"`
 
 	// The body of the routine. For functions, this is the expression in the AS clause.
 	// If language=SQL, it is the substring inside (but excluding) the parentheses.
@@ -434,17 +498,17 @@ type SparkOptionsInitParameters struct {
 
 	// Fully qualified name of the user-provided Spark connection object.
 	// Format: "projects/{projectId}/locations/{locationId}/connections/{connectionId}"
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/bigquery/v1beta2.Connection
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/bigquery/v1beta2.Connection
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	Connection *string `json:"connection,omitempty" tf:"connection,omitempty"`
 
 	// Reference to a Connection in bigquery to populate connection.
 	// +kubebuilder:validation:Optional
-	ConnectionRef *v1.Reference `json:"connectionRef,omitempty" tf:"-"`
+	ConnectionRef *v2.Reference `json:"connectionRef,omitempty" tf:"-"`
 
 	// Selector for a Connection in bigquery to populate connection.
 	// +kubebuilder:validation:Optional
-	ConnectionSelector *v1.Selector `json:"connectionSelector,omitempty" tf:"-"`
+	ConnectionSelector *v2.Selector `json:"connectionSelector,omitempty" tf:"-"`
 
 	// Custom container image for the runtime environment.
 	ContainerImage *string `json:"containerImage,omitempty" tf:"container_image,omitempty"`
@@ -525,18 +589,18 @@ type SparkOptionsParameters struct {
 
 	// Fully qualified name of the user-provided Spark connection object.
 	// Format: "projects/{projectId}/locations/{locationId}/connections/{connectionId}"
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/bigquery/v1beta2.Connection
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/bigquery/v1beta2.Connection
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	// +kubebuilder:validation:Optional
 	Connection *string `json:"connection,omitempty" tf:"connection,omitempty"`
 
 	// Reference to a Connection in bigquery to populate connection.
 	// +kubebuilder:validation:Optional
-	ConnectionRef *v1.Reference `json:"connectionRef,omitempty" tf:"-"`
+	ConnectionRef *v2.Reference `json:"connectionRef,omitempty" tf:"-"`
 
 	// Selector for a Connection in bigquery to populate connection.
 	// +kubebuilder:validation:Optional
-	ConnectionSelector *v1.Selector `json:"connectionSelector,omitempty" tf:"-"`
+	ConnectionSelector *v2.Selector `json:"connectionSelector,omitempty" tf:"-"`
 
 	// Custom container image for the runtime environment.
 	// +kubebuilder:validation:Optional
@@ -577,10 +641,32 @@ type SparkOptionsParameters struct {
 	RuntimeVersion *string `json:"runtimeVersion,omitempty" tf:"runtime_version,omitempty"`
 }
 
+type TableTypeInitParameters struct {
+
+	// The columns in the table type.
+	// Structure is documented below.
+	Columns []ColumnsInitParameters `json:"columns,omitempty" tf:"columns,omitempty"`
+}
+
+type TableTypeObservation struct {
+
+	// The columns in the table type.
+	// Structure is documented below.
+	Columns []ColumnsObservation `json:"columns,omitempty" tf:"columns,omitempty"`
+}
+
+type TableTypeParameters struct {
+
+	// The columns in the table type.
+	// Structure is documented below.
+	// +kubebuilder:validation:Optional
+	Columns []ColumnsParameters `json:"columns,omitempty" tf:"columns,omitempty"`
+}
+
 // RoutineSpec defines the desired state of Routine
 type RoutineSpec struct {
-	v1.ResourceSpec `json:",inline"`
-	ForProvider     RoutineParameters_2 `json:"forProvider"`
+	v2.ClusterManagedResourceSpec `json:",inline"`
+	ForProvider                   RoutineParameters_2 `json:"forProvider"`
 	// THIS IS A BETA FIELD. It will be honored
 	// unless the Management Policies feature flag is disabled.
 	// InitProvider holds the same fields as ForProvider, with the exception
@@ -596,12 +682,13 @@ type RoutineSpec struct {
 
 // RoutineStatus defines the observed state of Routine.
 type RoutineStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        RoutineObservation_2 `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               RoutineObservation_2 `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +kubebuilder:storageversion
 
 // Routine is the Schema for the Routines API. A user-defined function or a stored procedure that belongs to a Dataset
 // +kubebuilder:printcolumn:name="SYNCED",type="string",JSONPath=".status.conditions[?(@.type=='Synced')].status"

@@ -9,7 +9,7 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	backupbackupplan "github.com/upbound/provider-gcp/v2/internal/controller/cluster/gke/backupbackupplan"
+	backupbackupplan "github.com/upbound/provider-gcp/v3/internal/controller/cluster/gke/backupbackupplan"
 )
 
 // Setup_gke creates all controllers with the supplied logger and adds them to
@@ -32,6 +32,18 @@ func SetupGated_gke(mgr ctrl.Manager, o controller.Options) error {
 		backupbackupplan.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_gke registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_gke(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		backupbackupplan.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

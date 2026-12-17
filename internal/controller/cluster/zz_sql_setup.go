@@ -9,11 +9,11 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	database "github.com/upbound/provider-gcp/v2/internal/controller/cluster/sql/database"
-	databaseinstance "github.com/upbound/provider-gcp/v2/internal/controller/cluster/sql/databaseinstance"
-	sourcerepresentationinstance "github.com/upbound/provider-gcp/v2/internal/controller/cluster/sql/sourcerepresentationinstance"
-	sslcert "github.com/upbound/provider-gcp/v2/internal/controller/cluster/sql/sslcert"
-	user "github.com/upbound/provider-gcp/v2/internal/controller/cluster/sql/user"
+	database "github.com/upbound/provider-gcp/v3/internal/controller/cluster/sql/database"
+	databaseinstance "github.com/upbound/provider-gcp/v3/internal/controller/cluster/sql/databaseinstance"
+	sourcerepresentationinstance "github.com/upbound/provider-gcp/v3/internal/controller/cluster/sql/sourcerepresentationinstance"
+	sslcert "github.com/upbound/provider-gcp/v3/internal/controller/cluster/sql/sslcert"
+	user "github.com/upbound/provider-gcp/v3/internal/controller/cluster/sql/user"
 )
 
 // Setup_sql creates all controllers with the supplied logger and adds them to
@@ -44,6 +44,22 @@ func SetupGated_sql(mgr ctrl.Manager, o controller.Options) error {
 		user.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_sql registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_sql(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		database.SetupWebhookWithManager,
+		databaseinstance.SetupWebhookWithManager,
+		sourcerepresentationinstance.SetupWebhookWithManager,
+		sslcert.SetupWebhookWithManager,
+		user.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

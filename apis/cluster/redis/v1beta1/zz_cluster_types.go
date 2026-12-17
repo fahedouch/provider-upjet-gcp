@@ -10,7 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type AofConfigInitParameters struct {
@@ -85,11 +85,8 @@ type CACertsParameters struct {
 
 type ClusterInitParameters struct {
 
-	// Allows customers to specify if they are okay with deploying a multi-zone
-	// cluster in less than 3 zones. Once set, if there is a zonal outage during
-	// the cluster creation, the cluster will only be deployed in 2 zones, and
-	// stay within the 2 zones for its lifecycle.
-	AllowFewerZonesDeployment *bool `json:"allowFewerZonesDeployment,omitempty" tf:"allow_fewer_zones_deployment,omitempty"`
+	// Optional. The name of the ACL policy to attach to the cluster.
+	ACLPolicy *string `json:"aclPolicy,omitempty" tf:"acl_policy,omitempty"`
 
 	// Optional. The authorization mode of the Redis cluster. If not provided, auth feature is disabled for the cluster.
 	// Default value is AUTH_MODE_DISABLED.
@@ -115,9 +112,19 @@ type ClusterInitParameters struct {
 	// The KMS key used to encrypt the at-rest data of the cluster.
 	KMSKey *string `json:"kmsKey,omitempty" tf:"kms_key,omitempty"`
 
+	// Resource labels to represent user provided metadata.
+	// Note: This field is non-authoritative, and will only manage the labels present in your configuration.
+	// Please refer to the field effective_labels for all of the labels present on the resource.
+	// +mapType=granular
+	Labels map[string]*string `json:"labels,omitempty" tf:"labels,omitempty"`
+
 	// Maintenance policy for a cluster
 	// Structure is documented below.
-	MaintenancePolicy *ClusterMaintenancePolicyInitParameters `json:"maintenancePolicy,omitempty" tf:"maintenance_policy,omitempty"`
+	MaintenancePolicy *MaintenancePolicyInitParameters `json:"maintenancePolicy,omitempty" tf:"maintenance_policy,omitempty"`
+
+	// This field can be used to trigger self service update to indicate the desired maintenance version. The input to this field can be determined by the available_maintenance_versions field.
+	// Note: This field can only be specified when updating an existing cluster to a newer version. Downgrades are currently not supported!
+	MaintenanceVersion *string `json:"maintenanceVersion,omitempty" tf:"maintenance_version,omitempty"`
 
 	// Backups that generated and managed by memorystore.
 	// Structure is documented below.
@@ -125,12 +132,12 @@ type ClusterInitParameters struct {
 
 	// The nodeType for the Redis cluster.
 	// If not provided, REDIS_HIGHMEM_MEDIUM will be used as default
-	// Possible values are: REDIS_SHARED_CORE_NANO, REDIS_HIGHMEM_MEDIUM, REDIS_HIGHMEM_XLARGE, REDIS_STANDARD_SMALL.
+	// Possible values are: REDIS_SHARED_CORE_NANO, REDIS_HIGHMEM_MEDIUM, REDIS_HIGHCPU_MEDIUM, REDIS_STANDARD_LARGE, REDIS_HIGHMEM_XLARGE, REDIS_HIGHMEM_2XLARGE, REDIS_STANDARD_SMALL.
 	NodeType *string `json:"nodeType,omitempty" tf:"node_type,omitempty"`
 
 	// Persistence config (RDB, AOF) for the cluster.
 	// Structure is documented below.
-	PersistenceConfig *ClusterPersistenceConfigInitParameters `json:"persistenceConfig,omitempty" tf:"persistence_config,omitempty"`
+	PersistenceConfig *PersistenceConfigInitParameters `json:"persistenceConfig,omitempty" tf:"persistence_config,omitempty"`
 
 	// The ID of the project in which the resource belongs.
 	// If it is not provided, the provider project is used.
@@ -151,6 +158,26 @@ type ClusterInitParameters struct {
 	// Optional. The number of replica nodes per shard.
 	ReplicaCount *float64 `json:"replicaCount,omitempty" tf:"replica_count,omitempty"`
 
+	// The serverCaMode for the TLS enabled Redis cluster.
+	// If not provided, SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA will be used as default
+	// Possible values are: SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA, SERVER_CA_MODE_GOOGLE_MANAGED_SHARED_CA, SERVER_CA_MODE_CUSTOMER_MANAGED_CAS_CA, SERVER_CA_MODE_UNSPECIFIED.
+	ServerCAMode *string `json:"serverCaMode,omitempty" tf:"server_ca_mode,omitempty"`
+
+	// The resource name of the server CA pool for an instance with SERVER_CA_MODE_CUSTOMER_MANAGED_CAS_CA
+	// as the server_ca_mode.
+	// Format: projects/{project}/locations/{region}/caPools/{caPoolId}
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/privateca/v1beta2.CAPool
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	ServerCAPool *string `json:"serverCaPool,omitempty" tf:"server_ca_pool,omitempty"`
+
+	// Reference to a CAPool in privateca to populate serverCaPool.
+	// +kubebuilder:validation:Optional
+	ServerCAPoolRef *v2.Reference `json:"serverCaPoolRef,omitempty" tf:"-"`
+
+	// Selector for a CAPool in privateca to populate serverCaPool.
+	// +kubebuilder:validation:Optional
+	ServerCAPoolSelector *v2.Selector `json:"serverCaPoolSelector,omitempty" tf:"-"`
+
 	// Required. Number of shards for the Redis cluster.
 	ShardCount *float64 `json:"shardCount,omitempty" tf:"shard_count,omitempty"`
 
@@ -165,81 +192,10 @@ type ClusterInitParameters struct {
 	ZoneDistributionConfig *ZoneDistributionConfigInitParameters `json:"zoneDistributionConfig,omitempty" tf:"zone_distribution_config,omitempty"`
 }
 
-type ClusterMaintenancePolicyInitParameters struct {
-
-	// Optional. Maintenance window that is applied to resources covered by this policy.
-	// Minimum 1. For the current version, the maximum number
-	// of weekly_window is expected to be one.
-	// Structure is documented below.
-	WeeklyMaintenanceWindow []MaintenancePolicyWeeklyMaintenanceWindowInitParameters `json:"weeklyMaintenanceWindow,omitempty" tf:"weekly_maintenance_window,omitempty"`
-}
-
-type ClusterMaintenancePolicyObservation struct {
-
-	// (Output)
-	// Output only. The time when the policy was created.
-	// A timestamp in RFC3339 UTC "Zulu" format, with nanosecond
-	// resolution and up to nine fractional digits.
-	CreateTime *string `json:"createTime,omitempty" tf:"create_time,omitempty"`
-
-	// (Output)
-	// Output only. The time when the policy was last updated.
-	// A timestamp in RFC3339 UTC "Zulu" format, with nanosecond
-	// resolution and up to nine fractional digits.
-	UpdateTime *string `json:"updateTime,omitempty" tf:"update_time,omitempty"`
-
-	// Optional. Maintenance window that is applied to resources covered by this policy.
-	// Minimum 1. For the current version, the maximum number
-	// of weekly_window is expected to be one.
-	// Structure is documented below.
-	WeeklyMaintenanceWindow []MaintenancePolicyWeeklyMaintenanceWindowObservation `json:"weeklyMaintenanceWindow,omitempty" tf:"weekly_maintenance_window,omitempty"`
-}
-
-type ClusterMaintenancePolicyParameters struct {
-
-	// Optional. Maintenance window that is applied to resources covered by this policy.
-	// Minimum 1. For the current version, the maximum number
-	// of weekly_window is expected to be one.
-	// Structure is documented below.
-	// +kubebuilder:validation:Optional
-	WeeklyMaintenanceWindow []MaintenancePolicyWeeklyMaintenanceWindowParameters `json:"weeklyMaintenanceWindow,omitempty" tf:"weekly_maintenance_window,omitempty"`
-}
-
-type ClusterMaintenanceScheduleInitParameters struct {
-}
-
-type ClusterMaintenanceScheduleObservation struct {
-
-	// (Output)
-	// Output only. The end time of any upcoming scheduled maintenance for this cluster.
-	// A timestamp in RFC3339 UTC "Zulu" format, with nanosecond
-	// resolution and up to nine fractional digits.
-	EndTime *string `json:"endTime,omitempty" tf:"end_time,omitempty"`
-
-	// (Output)
-	// Output only. The deadline that the maintenance schedule start time
-	// can not go beyond, including reschedule.
-	// A timestamp in RFC3339 UTC "Zulu" format, with nanosecond
-	// resolution and up to nine fractional digits.
-	ScheduleDeadlineTime *string `json:"scheduleDeadlineTime,omitempty" tf:"schedule_deadline_time,omitempty"`
-
-	// (Output)
-	// Output only. The start time of any upcoming scheduled maintenance for this cluster.
-	// A timestamp in RFC3339 UTC "Zulu" format, with nanosecond
-	// resolution and up to nine fractional digits.
-	StartTime *string `json:"startTime,omitempty" tf:"start_time,omitempty"`
-}
-
-type ClusterMaintenanceScheduleParameters struct {
-}
-
 type ClusterObservation struct {
 
-	// Allows customers to specify if they are okay with deploying a multi-zone
-	// cluster in less than 3 zones. Once set, if there is a zonal outage during
-	// the cluster creation, the cluster will only be deployed in 2 zones, and
-	// stay within the 2 zones for its lifecycle.
-	AllowFewerZonesDeployment *bool `json:"allowFewerZonesDeployment,omitempty" tf:"allow_fewer_zones_deployment,omitempty"`
+	// Optional. The name of the ACL policy to attach to the cluster.
+	ACLPolicy *string `json:"aclPolicy,omitempty" tf:"acl_policy,omitempty"`
 
 	// Optional. The authorization mode of the Redis cluster. If not provided, auth feature is disabled for the cluster.
 	// Default value is AUTH_MODE_DISABLED.
@@ -249,6 +205,9 @@ type ClusterObservation struct {
 	// The automated backup config for a instance.
 	// Structure is documented below.
 	AutomatedBackupConfig *AutomatedBackupConfigObservation `json:"automatedBackupConfig,omitempty" tf:"automated_backup_config,omitempty"`
+
+	// This field is used to determine the available maintenance versions for the self service update.
+	AvailableMaintenanceVersions []*string `json:"availableMaintenanceVersions,omitempty" tf:"available_maintenance_versions,omitempty"`
 
 	// The backup collection full resource name.
 	// Example: projects/{project}/locations/{location}/backupCollections/{collection}
@@ -262,6 +221,10 @@ type ClusterObservation struct {
 	// field to the configuration file to match the latest value in the state.
 	CrossClusterReplicationConfig *CrossClusterReplicationConfigObservation `json:"crossClusterReplicationConfig,omitempty" tf:"cross_cluster_replication_config,omitempty"`
 
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
+
 	// Optional. Indicates if the cluster is deletion protected or not.
 	// If the value if set to true, any delete cluster operation will fail.
 	// Default value is true.
@@ -273,6 +236,12 @@ type ClusterObservation struct {
 	// Structure is documented below.
 	DiscoveryEndpoints []DiscoveryEndpointsObservation `json:"discoveryEndpoints,omitempty" tf:"discovery_endpoints,omitempty"`
 
+	// +mapType=granular
+	EffectiveLabels map[string]*string `json:"effectiveLabels,omitempty" tf:"effective_labels,omitempty"`
+
+	// This field represents the actual maintenance version of the cluster.
+	EffectiveMaintenanceVersion *string `json:"effectiveMaintenanceVersion,omitempty" tf:"effective_maintenance_version,omitempty"`
+
 	// Backups stored in Cloud Storage buckets. The Cloud Storage buckets need to be the same region as the clusters.
 	// Structure is documented below.
 	GcsSource *GcsSourceObservation `json:"gcsSource,omitempty" tf:"gcs_source,omitempty"`
@@ -280,16 +249,29 @@ type ClusterObservation struct {
 	// an identifier for the resource with format projects/{{project}}/locations/{{region}}/clusters/{{name}}
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
+	// Optional. Whether the ACL policy is in sync with the cluster.
+	IsACLPolicyInSync *bool `json:"isAclPolicyInSync,omitempty" tf:"is_acl_policy_in_sync,omitempty"`
+
 	// The KMS key used to encrypt the at-rest data of the cluster.
 	KMSKey *string `json:"kmsKey,omitempty" tf:"kms_key,omitempty"`
 
+	// Resource labels to represent user provided metadata.
+	// Note: This field is non-authoritative, and will only manage the labels present in your configuration.
+	// Please refer to the field effective_labels for all of the labels present on the resource.
+	// +mapType=granular
+	Labels map[string]*string `json:"labels,omitempty" tf:"labels,omitempty"`
+
 	// Maintenance policy for a cluster
 	// Structure is documented below.
-	MaintenancePolicy *ClusterMaintenancePolicyObservation `json:"maintenancePolicy,omitempty" tf:"maintenance_policy,omitempty"`
+	MaintenancePolicy *MaintenancePolicyObservation `json:"maintenancePolicy,omitempty" tf:"maintenance_policy,omitempty"`
 
 	// Upcoming maintenance schedule.
 	// Structure is documented below.
-	MaintenanceSchedule []ClusterMaintenanceScheduleObservation `json:"maintenanceSchedule,omitempty" tf:"maintenance_schedule,omitempty"`
+	MaintenanceSchedule []MaintenanceScheduleObservation `json:"maintenanceSchedule,omitempty" tf:"maintenance_schedule,omitempty"`
+
+	// This field can be used to trigger self service update to indicate the desired maintenance version. The input to this field can be determined by the available_maintenance_versions field.
+	// Note: This field can only be specified when updating an existing cluster to a newer version. Downgrades are currently not supported!
+	MaintenanceVersion *string `json:"maintenanceVersion,omitempty" tf:"maintenance_version,omitempty"`
 
 	// Backups that generated and managed by memorystore.
 	// Structure is documented below.
@@ -301,12 +283,12 @@ type ClusterObservation struct {
 
 	// The nodeType for the Redis cluster.
 	// If not provided, REDIS_HIGHMEM_MEDIUM will be used as default
-	// Possible values are: REDIS_SHARED_CORE_NANO, REDIS_HIGHMEM_MEDIUM, REDIS_HIGHMEM_XLARGE, REDIS_STANDARD_SMALL.
+	// Possible values are: REDIS_SHARED_CORE_NANO, REDIS_HIGHMEM_MEDIUM, REDIS_HIGHCPU_MEDIUM, REDIS_STANDARD_LARGE, REDIS_HIGHMEM_XLARGE, REDIS_HIGHMEM_2XLARGE, REDIS_STANDARD_SMALL.
 	NodeType *string `json:"nodeType,omitempty" tf:"node_type,omitempty"`
 
 	// Persistence config (RDB, AOF) for the cluster.
 	// Structure is documented below.
-	PersistenceConfig *ClusterPersistenceConfigObservation `json:"persistenceConfig,omitempty" tf:"persistence_config,omitempty"`
+	PersistenceConfig *PersistenceConfigObservation `json:"persistenceConfig,omitempty" tf:"persistence_config,omitempty"`
 
 	// Output only. Redis memory precise size in GB for the entire cluster.
 	PreciseSizeGb *float64 `json:"preciseSizeGb,omitempty" tf:"precise_size_gb,omitempty"`
@@ -341,6 +323,16 @@ type ClusterObservation struct {
 	// Optional. The number of replica nodes per shard.
 	ReplicaCount *float64 `json:"replicaCount,omitempty" tf:"replica_count,omitempty"`
 
+	// The serverCaMode for the TLS enabled Redis cluster.
+	// If not provided, SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA will be used as default
+	// Possible values are: SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA, SERVER_CA_MODE_GOOGLE_MANAGED_SHARED_CA, SERVER_CA_MODE_CUSTOMER_MANAGED_CAS_CA, SERVER_CA_MODE_UNSPECIFIED.
+	ServerCAMode *string `json:"serverCaMode,omitempty" tf:"server_ca_mode,omitempty"`
+
+	// The resource name of the server CA pool for an instance with SERVER_CA_MODE_CUSTOMER_MANAGED_CAS_CA
+	// as the server_ca_mode.
+	// Format: projects/{project}/locations/{region}/caPools/{caPoolId}
+	ServerCAPool *string `json:"serverCaPool,omitempty" tf:"server_ca_pool,omitempty"`
+
 	// Required. Number of shards for the Redis cluster.
 	ShardCount *float64 `json:"shardCount,omitempty" tf:"shard_count,omitempty"`
 
@@ -353,6 +345,11 @@ type ClusterObservation struct {
 	// Output only. Additional information about the current state of the cluster.
 	// Structure is documented below.
 	StateInfo []StateInfoObservation `json:"stateInfo,omitempty" tf:"state_info,omitempty"`
+
+	// The combination of labels configured directly on the resource
+	// and default labels configured on the provider.
+	// +mapType=granular
+	TerraformLabels map[string]*string `json:"terraformLabels,omitempty" tf:"terraform_labels,omitempty"`
 
 	// Optional. The in-transit encryption for the Redis cluster.
 	// If not provided, encryption is disabled for the cluster.
@@ -370,12 +367,9 @@ type ClusterObservation struct {
 
 type ClusterParameters struct {
 
-	// Allows customers to specify if they are okay with deploying a multi-zone
-	// cluster in less than 3 zones. Once set, if there is a zonal outage during
-	// the cluster creation, the cluster will only be deployed in 2 zones, and
-	// stay within the 2 zones for its lifecycle.
+	// Optional. The name of the ACL policy to attach to the cluster.
 	// +kubebuilder:validation:Optional
-	AllowFewerZonesDeployment *bool `json:"allowFewerZonesDeployment,omitempty" tf:"allow_fewer_zones_deployment,omitempty"`
+	ACLPolicy *string `json:"aclPolicy,omitempty" tf:"acl_policy,omitempty"`
 
 	// Optional. The authorization mode of the Redis cluster. If not provided, auth feature is disabled for the cluster.
 	// Default value is AUTH_MODE_DISABLED.
@@ -407,10 +401,22 @@ type ClusterParameters struct {
 	// +kubebuilder:validation:Optional
 	KMSKey *string `json:"kmsKey,omitempty" tf:"kms_key,omitempty"`
 
+	// Resource labels to represent user provided metadata.
+	// Note: This field is non-authoritative, and will only manage the labels present in your configuration.
+	// Please refer to the field effective_labels for all of the labels present on the resource.
+	// +kubebuilder:validation:Optional
+	// +mapType=granular
+	Labels map[string]*string `json:"labels,omitempty" tf:"labels,omitempty"`
+
 	// Maintenance policy for a cluster
 	// Structure is documented below.
 	// +kubebuilder:validation:Optional
-	MaintenancePolicy *ClusterMaintenancePolicyParameters `json:"maintenancePolicy,omitempty" tf:"maintenance_policy,omitempty"`
+	MaintenancePolicy *MaintenancePolicyParameters `json:"maintenancePolicy,omitempty" tf:"maintenance_policy,omitempty"`
+
+	// This field can be used to trigger self service update to indicate the desired maintenance version. The input to this field can be determined by the available_maintenance_versions field.
+	// Note: This field can only be specified when updating an existing cluster to a newer version. Downgrades are currently not supported!
+	// +kubebuilder:validation:Optional
+	MaintenanceVersion *string `json:"maintenanceVersion,omitempty" tf:"maintenance_version,omitempty"`
 
 	// Backups that generated and managed by memorystore.
 	// Structure is documented below.
@@ -419,14 +425,14 @@ type ClusterParameters struct {
 
 	// The nodeType for the Redis cluster.
 	// If not provided, REDIS_HIGHMEM_MEDIUM will be used as default
-	// Possible values are: REDIS_SHARED_CORE_NANO, REDIS_HIGHMEM_MEDIUM, REDIS_HIGHMEM_XLARGE, REDIS_STANDARD_SMALL.
+	// Possible values are: REDIS_SHARED_CORE_NANO, REDIS_HIGHMEM_MEDIUM, REDIS_HIGHCPU_MEDIUM, REDIS_STANDARD_LARGE, REDIS_HIGHMEM_XLARGE, REDIS_HIGHMEM_2XLARGE, REDIS_STANDARD_SMALL.
 	// +kubebuilder:validation:Optional
 	NodeType *string `json:"nodeType,omitempty" tf:"node_type,omitempty"`
 
 	// Persistence config (RDB, AOF) for the cluster.
 	// Structure is documented below.
 	// +kubebuilder:validation:Optional
-	PersistenceConfig *ClusterPersistenceConfigParameters `json:"persistenceConfig,omitempty" tf:"persistence_config,omitempty"`
+	PersistenceConfig *PersistenceConfigParameters `json:"persistenceConfig,omitempty" tf:"persistence_config,omitempty"`
 
 	// The ID of the project in which the resource belongs.
 	// If it is not provided, the provider project is used.
@@ -455,6 +461,28 @@ type ClusterParameters struct {
 	// +kubebuilder:validation:Optional
 	ReplicaCount *float64 `json:"replicaCount,omitempty" tf:"replica_count,omitempty"`
 
+	// The serverCaMode for the TLS enabled Redis cluster.
+	// If not provided, SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA will be used as default
+	// Possible values are: SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA, SERVER_CA_MODE_GOOGLE_MANAGED_SHARED_CA, SERVER_CA_MODE_CUSTOMER_MANAGED_CAS_CA, SERVER_CA_MODE_UNSPECIFIED.
+	// +kubebuilder:validation:Optional
+	ServerCAMode *string `json:"serverCaMode,omitempty" tf:"server_ca_mode,omitempty"`
+
+	// The resource name of the server CA pool for an instance with SERVER_CA_MODE_CUSTOMER_MANAGED_CAS_CA
+	// as the server_ca_mode.
+	// Format: projects/{project}/locations/{region}/caPools/{caPoolId}
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/privateca/v1beta2.CAPool
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	ServerCAPool *string `json:"serverCaPool,omitempty" tf:"server_ca_pool,omitempty"`
+
+	// Reference to a CAPool in privateca to populate serverCaPool.
+	// +kubebuilder:validation:Optional
+	ServerCAPoolRef *v2.Reference `json:"serverCaPoolRef,omitempty" tf:"-"`
+
+	// Selector for a CAPool in privateca to populate serverCaPool.
+	// +kubebuilder:validation:Optional
+	ServerCAPoolSelector *v2.Selector `json:"serverCaPoolSelector,omitempty" tf:"-"`
+
 	// Required. Number of shards for the Redis cluster.
 	// +kubebuilder:validation:Optional
 	ShardCount *float64 `json:"shardCount,omitempty" tf:"shard_count,omitempty"`
@@ -470,51 +498,6 @@ type ClusterParameters struct {
 	// Structure is documented below.
 	// +kubebuilder:validation:Optional
 	ZoneDistributionConfig *ZoneDistributionConfigParameters `json:"zoneDistributionConfig,omitempty" tf:"zone_distribution_config,omitempty"`
-}
-
-type ClusterPersistenceConfigInitParameters struct {
-
-	// AOF configuration. This field will be ignored if mode is not AOF.
-	// Structure is documented below.
-	AofConfig *AofConfigInitParameters `json:"aofConfig,omitempty" tf:"aof_config,omitempty"`
-
-	// Optional. Controls whether Persistence features are enabled. If not provided, the existing value will be used.
-	Mode *string `json:"mode,omitempty" tf:"mode,omitempty"`
-
-	// RDB configuration. This field will be ignored if mode is not RDB.
-	// Structure is documented below.
-	RdbConfig *RdbConfigInitParameters `json:"rdbConfig,omitempty" tf:"rdb_config,omitempty"`
-}
-
-type ClusterPersistenceConfigObservation struct {
-
-	// AOF configuration. This field will be ignored if mode is not AOF.
-	// Structure is documented below.
-	AofConfig *AofConfigObservation `json:"aofConfig,omitempty" tf:"aof_config,omitempty"`
-
-	// Optional. Controls whether Persistence features are enabled. If not provided, the existing value will be used.
-	Mode *string `json:"mode,omitempty" tf:"mode,omitempty"`
-
-	// RDB configuration. This field will be ignored if mode is not RDB.
-	// Structure is documented below.
-	RdbConfig *RdbConfigObservation `json:"rdbConfig,omitempty" tf:"rdb_config,omitempty"`
-}
-
-type ClusterPersistenceConfigParameters struct {
-
-	// AOF configuration. This field will be ignored if mode is not AOF.
-	// Structure is documented below.
-	// +kubebuilder:validation:Optional
-	AofConfig *AofConfigParameters `json:"aofConfig,omitempty" tf:"aof_config,omitempty"`
-
-	// Optional. Controls whether Persistence features are enabled. If not provided, the existing value will be used.
-	// +kubebuilder:validation:Optional
-	Mode *string `json:"mode,omitempty" tf:"mode,omitempty"`
-
-	// RDB configuration. This field will be ignored if mode is not RDB.
-	// Structure is documented below.
-	// +kubebuilder:validation:Optional
-	RdbConfig *RdbConfigParameters `json:"rdbConfig,omitempty" tf:"rdb_config,omitempty"`
 }
 
 type CrossClusterReplicationConfigInitParameters struct {
@@ -568,17 +551,17 @@ type CrossClusterReplicationConfigParameters struct {
 type CrossClusterReplicationConfigPrimaryClusterInitParameters struct {
 
 	// The full resource path of the secondary cluster in the format: projects/{project}/locations/{region}/clusters/{cluster-id}
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/redis/v1beta1.Cluster
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/redis/v1beta1.Cluster
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	Cluster *string `json:"cluster,omitempty" tf:"cluster,omitempty"`
 
 	// Reference to a Cluster in redis to populate cluster.
 	// +kubebuilder:validation:Optional
-	ClusterRef *v1.Reference `json:"clusterRef,omitempty" tf:"-"`
+	ClusterRef *v2.Reference `json:"clusterRef,omitempty" tf:"-"`
 
 	// Selector for a Cluster in redis to populate cluster.
 	// +kubebuilder:validation:Optional
-	ClusterSelector *v1.Selector `json:"clusterSelector,omitempty" tf:"-"`
+	ClusterSelector *v2.Selector `json:"clusterSelector,omitempty" tf:"-"`
 }
 
 type CrossClusterReplicationConfigPrimaryClusterObservation struct {
@@ -593,18 +576,18 @@ type CrossClusterReplicationConfigPrimaryClusterObservation struct {
 type CrossClusterReplicationConfigPrimaryClusterParameters struct {
 
 	// The full resource path of the secondary cluster in the format: projects/{project}/locations/{region}/clusters/{cluster-id}
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/redis/v1beta1.Cluster
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/redis/v1beta1.Cluster
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	Cluster *string `json:"cluster,omitempty" tf:"cluster,omitempty"`
 
 	// Reference to a Cluster in redis to populate cluster.
 	// +kubebuilder:validation:Optional
-	ClusterRef *v1.Reference `json:"clusterRef,omitempty" tf:"-"`
+	ClusterRef *v2.Reference `json:"clusterRef,omitempty" tf:"-"`
 
 	// Selector for a Cluster in redis to populate cluster.
 	// +kubebuilder:validation:Optional
-	ClusterSelector *v1.Selector `json:"clusterSelector,omitempty" tf:"-"`
+	ClusterSelector *v2.Selector `json:"clusterSelector,omitempty" tf:"-"`
 }
 
 type CrossClusterReplicationConfigSecondaryClustersInitParameters struct {
@@ -653,14 +636,14 @@ type FixedFrequencyScheduleInitParameters struct {
 
 	// Required. Start time of the window in UTC time.
 	// Structure is documented below.
-	StartTime *FixedFrequencyScheduleStartTimeInitParameters `json:"startTime,omitempty" tf:"start_time,omitempty"`
+	StartTime *StartTimeInitParameters `json:"startTime,omitempty" tf:"start_time,omitempty"`
 }
 
 type FixedFrequencyScheduleObservation struct {
 
 	// Required. Start time of the window in UTC time.
 	// Structure is documented below.
-	StartTime *FixedFrequencyScheduleStartTimeObservation `json:"startTime,omitempty" tf:"start_time,omitempty"`
+	StartTime *StartTimeObservation `json:"startTime,omitempty" tf:"start_time,omitempty"`
 }
 
 type FixedFrequencyScheduleParameters struct {
@@ -668,29 +651,7 @@ type FixedFrequencyScheduleParameters struct {
 	// Required. Start time of the window in UTC time.
 	// Structure is documented below.
 	// +kubebuilder:validation:Optional
-	StartTime *FixedFrequencyScheduleStartTimeParameters `json:"startTime" tf:"start_time,omitempty"`
-}
-
-type FixedFrequencyScheduleStartTimeInitParameters struct {
-
-	// Hours of day in 24 hour format. Should be from 0 to 23.
-	// An API may choose to allow the value "24:00:00" for scenarios like business closing time.
-	Hours *float64 `json:"hours,omitempty" tf:"hours,omitempty"`
-}
-
-type FixedFrequencyScheduleStartTimeObservation struct {
-
-	// Hours of day in 24 hour format. Should be from 0 to 23.
-	// An API may choose to allow the value "24:00:00" for scenarios like business closing time.
-	Hours *float64 `json:"hours,omitempty" tf:"hours,omitempty"`
-}
-
-type FixedFrequencyScheduleStartTimeParameters struct {
-
-	// Hours of day in 24 hour format. Should be from 0 to 23.
-	// An API may choose to allow the value "24:00:00" for scenarios like business closing time.
-	// +kubebuilder:validation:Optional
-	Hours *float64 `json:"hours" tf:"hours,omitempty"`
+	StartTime *StartTimeParameters `json:"startTime" tf:"start_time,omitempty"`
 }
 
 type GcsSourceInitParameters struct {
@@ -715,43 +676,72 @@ type GcsSourceParameters struct {
 	Uris []*string `json:"uris" tf:"uris,omitempty"`
 }
 
-type MaintenancePolicyWeeklyMaintenanceWindowInitParameters struct {
+type MaintenancePolicyInitParameters struct {
 
-	// Required. The day of week that maintenance updates occur.
-	Day *string `json:"day,omitempty" tf:"day,omitempty"`
-
-	// Required. Start time of the window in UTC time.
+	// Optional. Maintenance window that is applied to resources covered by this policy.
+	// Minimum 1. For the current version, the maximum number
+	// of weekly_window is expected to be one.
 	// Structure is documented below.
-	StartTime *WeeklyMaintenanceWindowStartTimeInitParameters `json:"startTime,omitempty" tf:"start_time,omitempty"`
+	WeeklyMaintenanceWindow []WeeklyMaintenanceWindowInitParameters `json:"weeklyMaintenanceWindow,omitempty" tf:"weekly_maintenance_window,omitempty"`
 }
 
-type MaintenancePolicyWeeklyMaintenanceWindowObservation struct {
-
-	// Required. The day of week that maintenance updates occur.
-	Day *string `json:"day,omitempty" tf:"day,omitempty"`
+type MaintenancePolicyObservation struct {
 
 	// (Output)
-	// Output only. Duration of the maintenance window.
-	// The current window is fixed at 1 hour.
-	// A duration in seconds with up to nine fractional digits,
-	// terminated by 's'. Example: "3.5s".
-	Duration *string `json:"duration,omitempty" tf:"duration,omitempty"`
+	// Output only. The time when the policy was created.
+	// A timestamp in RFC3339 UTC "Zulu" format, with nanosecond
+	// resolution and up to nine fractional digits.
+	CreateTime *string `json:"createTime,omitempty" tf:"create_time,omitempty"`
 
-	// Required. Start time of the window in UTC time.
+	// (Output)
+	// Output only. The time when the policy was last updated.
+	// A timestamp in RFC3339 UTC "Zulu" format, with nanosecond
+	// resolution and up to nine fractional digits.
+	UpdateTime *string `json:"updateTime,omitempty" tf:"update_time,omitempty"`
+
+	// Optional. Maintenance window that is applied to resources covered by this policy.
+	// Minimum 1. For the current version, the maximum number
+	// of weekly_window is expected to be one.
 	// Structure is documented below.
-	StartTime *WeeklyMaintenanceWindowStartTimeObservation `json:"startTime,omitempty" tf:"start_time,omitempty"`
+	WeeklyMaintenanceWindow []WeeklyMaintenanceWindowObservation `json:"weeklyMaintenanceWindow,omitempty" tf:"weekly_maintenance_window,omitempty"`
 }
 
-type MaintenancePolicyWeeklyMaintenanceWindowParameters struct {
+type MaintenancePolicyParameters struct {
 
-	// Required. The day of week that maintenance updates occur.
-	// +kubebuilder:validation:Optional
-	Day *string `json:"day" tf:"day,omitempty"`
-
-	// Required. Start time of the window in UTC time.
+	// Optional. Maintenance window that is applied to resources covered by this policy.
+	// Minimum 1. For the current version, the maximum number
+	// of weekly_window is expected to be one.
 	// Structure is documented below.
 	// +kubebuilder:validation:Optional
-	StartTime *WeeklyMaintenanceWindowStartTimeParameters `json:"startTime" tf:"start_time,omitempty"`
+	WeeklyMaintenanceWindow []WeeklyMaintenanceWindowParameters `json:"weeklyMaintenanceWindow,omitempty" tf:"weekly_maintenance_window,omitempty"`
+}
+
+type MaintenanceScheduleInitParameters struct {
+}
+
+type MaintenanceScheduleObservation struct {
+
+	// (Output)
+	// Output only. The end time of any upcoming scheduled maintenance for this cluster.
+	// A timestamp in RFC3339 UTC "Zulu" format, with nanosecond
+	// resolution and up to nine fractional digits.
+	EndTime *string `json:"endTime,omitempty" tf:"end_time,omitempty"`
+
+	// (Output)
+	// Output only. The deadline that the maintenance schedule start time
+	// can not go beyond, including reschedule.
+	// A timestamp in RFC3339 UTC "Zulu" format, with nanosecond
+	// resolution and up to nine fractional digits.
+	ScheduleDeadlineTime *string `json:"scheduleDeadlineTime,omitempty" tf:"schedule_deadline_time,omitempty"`
+
+	// (Output)
+	// Output only. The start time of any upcoming scheduled maintenance for this cluster.
+	// A timestamp in RFC3339 UTC "Zulu" format, with nanosecond
+	// resolution and up to nine fractional digits.
+	StartTime *string `json:"startTime,omitempty" tf:"start_time,omitempty"`
+}
+
+type MaintenanceScheduleParameters struct {
 }
 
 type ManagedBackupSourceInitParameters struct {
@@ -806,6 +796,51 @@ type MembershipObservation struct {
 type MembershipParameters struct {
 }
 
+type PersistenceConfigInitParameters struct {
+
+	// AOF configuration. This field will be ignored if mode is not AOF.
+	// Structure is documented below.
+	AofConfig *AofConfigInitParameters `json:"aofConfig,omitempty" tf:"aof_config,omitempty"`
+
+	// Optional. Controls whether Persistence features are enabled. If not provided, the existing value will be used.
+	Mode *string `json:"mode,omitempty" tf:"mode,omitempty"`
+
+	// RDB configuration. This field will be ignored if mode is not RDB.
+	// Structure is documented below.
+	RdbConfig *RdbConfigInitParameters `json:"rdbConfig,omitempty" tf:"rdb_config,omitempty"`
+}
+
+type PersistenceConfigObservation struct {
+
+	// AOF configuration. This field will be ignored if mode is not AOF.
+	// Structure is documented below.
+	AofConfig *AofConfigObservation `json:"aofConfig,omitempty" tf:"aof_config,omitempty"`
+
+	// Optional. Controls whether Persistence features are enabled. If not provided, the existing value will be used.
+	Mode *string `json:"mode,omitempty" tf:"mode,omitempty"`
+
+	// RDB configuration. This field will be ignored if mode is not RDB.
+	// Structure is documented below.
+	RdbConfig *RdbConfigObservation `json:"rdbConfig,omitempty" tf:"rdb_config,omitempty"`
+}
+
+type PersistenceConfigParameters struct {
+
+	// AOF configuration. This field will be ignored if mode is not AOF.
+	// Structure is documented below.
+	// +kubebuilder:validation:Optional
+	AofConfig *AofConfigParameters `json:"aofConfig,omitempty" tf:"aof_config,omitempty"`
+
+	// Optional. Controls whether Persistence features are enabled. If not provided, the existing value will be used.
+	// +kubebuilder:validation:Optional
+	Mode *string `json:"mode,omitempty" tf:"mode,omitempty"`
+
+	// RDB configuration. This field will be ignored if mode is not RDB.
+	// Structure is documented below.
+	// +kubebuilder:validation:Optional
+	RdbConfig *RdbConfigParameters `json:"rdbConfig,omitempty" tf:"rdb_config,omitempty"`
+}
+
 type PrimaryClusterInitParameters struct {
 }
 
@@ -838,17 +873,17 @@ type PscConfigsInitParameters struct {
 	// Required. The consumer network where the network address of
 	// the discovery endpoint will be reserved, in the form of
 	// projects/{network_project_id_or_number}/global/networks/{network_id}.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.Network
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.Network
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	Network *string `json:"network,omitempty" tf:"network,omitempty"`
 
 	// Reference to a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkRef *v1.Reference `json:"networkRef,omitempty" tf:"-"`
+	NetworkRef *v2.Reference `json:"networkRef,omitempty" tf:"-"`
 
 	// Selector for a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkSelector *v1.Selector `json:"networkSelector,omitempty" tf:"-"`
+	NetworkSelector *v2.Selector `json:"networkSelector,omitempty" tf:"-"`
 }
 
 type PscConfigsObservation struct {
@@ -864,18 +899,18 @@ type PscConfigsParameters struct {
 	// Required. The consumer network where the network address of
 	// the discovery endpoint will be reserved, in the form of
 	// projects/{network_project_id_or_number}/global/networks/{network_id}.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.Network
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.Network
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	Network *string `json:"network,omitempty" tf:"network,omitempty"`
 
 	// Reference to a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkRef *v1.Reference `json:"networkRef,omitempty" tf:"-"`
+	NetworkRef *v2.Reference `json:"networkRef,omitempty" tf:"-"`
 
 	// Selector for a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkSelector *v1.Selector `json:"networkSelector,omitempty" tf:"-"`
+	NetworkSelector *v2.Selector `json:"networkSelector,omitempty" tf:"-"`
 }
 
 type PscConnectionsInitParameters struct {
@@ -969,6 +1004,28 @@ type SecondaryClustersObservation struct {
 type SecondaryClustersParameters struct {
 }
 
+type StartTimeInitParameters struct {
+
+	// Hours of day in 24 hour format. Should be from 0 to 23.
+	// An API may choose to allow the value "24:00:00" for scenarios like business closing time.
+	Hours *float64 `json:"hours,omitempty" tf:"hours,omitempty"`
+}
+
+type StartTimeObservation struct {
+
+	// Hours of day in 24 hour format. Should be from 0 to 23.
+	// An API may choose to allow the value "24:00:00" for scenarios like business closing time.
+	Hours *float64 `json:"hours,omitempty" tf:"hours,omitempty"`
+}
+
+type StartTimeParameters struct {
+
+	// Hours of day in 24 hour format. Should be from 0 to 23.
+	// An API may choose to allow the value "24:00:00" for scenarios like business closing time.
+	// +kubebuilder:validation:Optional
+	Hours *float64 `json:"hours" tf:"hours,omitempty"`
+}
+
 type StateInfoInitParameters struct {
 }
 
@@ -995,6 +1052,45 @@ type UpdateInfoObservation struct {
 }
 
 type UpdateInfoParameters struct {
+}
+
+type WeeklyMaintenanceWindowInitParameters struct {
+
+	// Required. The day of week that maintenance updates occur.
+	Day *string `json:"day,omitempty" tf:"day,omitempty"`
+
+	// Required. Start time of the window in UTC time.
+	// Structure is documented below.
+	StartTime *WeeklyMaintenanceWindowStartTimeInitParameters `json:"startTime,omitempty" tf:"start_time,omitempty"`
+}
+
+type WeeklyMaintenanceWindowObservation struct {
+
+	// Required. The day of week that maintenance updates occur.
+	Day *string `json:"day,omitempty" tf:"day,omitempty"`
+
+	// (Output)
+	// Output only. Duration of the maintenance window.
+	// The current window is fixed at 1 hour.
+	// A duration in seconds with up to nine fractional digits,
+	// terminated by 's'. Example: "3.5s".
+	Duration *string `json:"duration,omitempty" tf:"duration,omitempty"`
+
+	// Required. Start time of the window in UTC time.
+	// Structure is documented below.
+	StartTime *WeeklyMaintenanceWindowStartTimeObservation `json:"startTime,omitempty" tf:"start_time,omitempty"`
+}
+
+type WeeklyMaintenanceWindowParameters struct {
+
+	// Required. The day of week that maintenance updates occur.
+	// +kubebuilder:validation:Optional
+	Day *string `json:"day" tf:"day,omitempty"`
+
+	// Required. Start time of the window in UTC time.
+	// Structure is documented below.
+	// +kubebuilder:validation:Optional
+	StartTime *WeeklyMaintenanceWindowStartTimeParameters `json:"startTime" tf:"start_time,omitempty"`
 }
 
 type WeeklyMaintenanceWindowStartTimeInitParameters struct {
@@ -1089,8 +1185,8 @@ type ZoneDistributionConfigParameters struct {
 
 // ClusterSpec defines the desired state of Cluster
 type ClusterSpec struct {
-	v1.ResourceSpec `json:",inline"`
-	ForProvider     ClusterParameters `json:"forProvider"`
+	v2.ClusterManagedResourceSpec `json:",inline"`
+	ForProvider                   ClusterParameters `json:"forProvider"`
 	// THIS IS A BETA FIELD. It will be honored
 	// unless the Management Policies feature flag is disabled.
 	// InitProvider holds the same fields as ForProvider, with the exception
@@ -1106,8 +1202,8 @@ type ClusterSpec struct {
 
 // ClusterStatus defines the observed state of Cluster.
 type ClusterStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        ClusterObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               ClusterObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true

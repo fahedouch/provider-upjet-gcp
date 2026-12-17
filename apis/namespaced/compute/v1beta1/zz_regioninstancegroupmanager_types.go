@@ -10,8 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
-	v2 "github.com/crossplane/crossplane-runtime/v2/apis/common/v2"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type InstanceFlexibilityPolicyInitParameters struct {
@@ -31,6 +30,25 @@ type InstanceFlexibilityPolicyParameters struct {
 	// , Named instance selections configuring properties that the group will use when creating new VMs. One can specify multiple instance selection to allow managed instance group to create VMs from multiple types of machines, based on preference and availability. Structure is documented below.
 	// +kubebuilder:validation:Optional
 	InstanceSelections []InstanceSelectionsParameters `json:"instanceSelections,omitempty" tf:"instance_selections,omitempty"`
+}
+
+type InstanceLifecyclePolicyOnRepairInitParameters struct {
+
+	// , Specifies whether the MIG can change a VM's zone during a repair. If "YES", MIG can select a different zone for the VM during a repair. Else if "NO", MIG cannot change a VM's zone during a repair. The default value of allow_changing_zone is "NO".
+	AllowChangingZone *string `json:"allowChangingZone,omitempty" tf:"allow_changing_zone,omitempty"`
+}
+
+type InstanceLifecyclePolicyOnRepairObservation struct {
+
+	// , Specifies whether the MIG can change a VM's zone during a repair. If "YES", MIG can select a different zone for the VM during a repair. Else if "NO", MIG cannot change a VM's zone during a repair. The default value of allow_changing_zone is "NO".
+	AllowChangingZone *string `json:"allowChangingZone,omitempty" tf:"allow_changing_zone,omitempty"`
+}
+
+type InstanceLifecyclePolicyOnRepairParameters struct {
+
+	// , Specifies whether the MIG can change a VM's zone during a repair. If "YES", MIG can select a different zone for the VM during a repair. Else if "NO", MIG cannot change a VM's zone during a repair. The default value of allow_changing_zone is "NO".
+	// +kubebuilder:validation:Optional
+	AllowChangingZone *string `json:"allowChangingZone,omitempty" tf:"allow_changing_zone,omitempty"`
 }
 
 type InstanceSelectionsInitParameters struct {
@@ -113,17 +131,17 @@ type RegionInstanceGroupManagerAllInstancesConfigParameters struct {
 type RegionInstanceGroupManagerAutoHealingPoliciesInitParameters struct {
 
 	// The health check resource that signals autohealing.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/compute/v1beta1.HealthCheck
-	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v2/config/namespaced/common.ExtractResourceID()
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/compute/v1beta1.HealthCheck
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v3/config/namespaced/common.ExtractResourceID()
 	HealthCheck *string `json:"healthCheck,omitempty" tf:"health_check,omitempty"`
 
 	// Reference to a HealthCheck in compute to populate healthCheck.
 	// +kubebuilder:validation:Optional
-	HealthCheckRef *v1.NamespacedReference `json:"healthCheckRef,omitempty" tf:"-"`
+	HealthCheckRef *v2.NamespacedReference `json:"healthCheckRef,omitempty" tf:"-"`
 
 	// Selector for a HealthCheck in compute to populate healthCheck.
 	// +kubebuilder:validation:Optional
-	HealthCheckSelector *v1.NamespacedSelector `json:"healthCheckSelector,omitempty" tf:"-"`
+	HealthCheckSelector *v2.NamespacedSelector `json:"healthCheckSelector,omitempty" tf:"-"`
 
 	// The number of seconds that the managed instance group waits before
 	// it applies autohealing policies to new instances or recently recreated instances. Between 0 and 3600.
@@ -143,18 +161,18 @@ type RegionInstanceGroupManagerAutoHealingPoliciesObservation struct {
 type RegionInstanceGroupManagerAutoHealingPoliciesParameters struct {
 
 	// The health check resource that signals autohealing.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/compute/v1beta1.HealthCheck
-	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v2/config/namespaced/common.ExtractResourceID()
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/compute/v1beta1.HealthCheck
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v3/config/namespaced/common.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	HealthCheck *string `json:"healthCheck,omitempty" tf:"health_check,omitempty"`
 
 	// Reference to a HealthCheck in compute to populate healthCheck.
 	// +kubebuilder:validation:Optional
-	HealthCheckRef *v1.NamespacedReference `json:"healthCheckRef,omitempty" tf:"-"`
+	HealthCheckRef *v2.NamespacedReference `json:"healthCheckRef,omitempty" tf:"-"`
 
 	// Selector for a HealthCheck in compute to populate healthCheck.
 	// +kubebuilder:validation:Optional
-	HealthCheckSelector *v1.NamespacedSelector `json:"healthCheckSelector,omitempty" tf:"-"`
+	HealthCheckSelector *v2.NamespacedSelector `json:"healthCheckSelector,omitempty" tf:"-"`
 
 	// The number of seconds that the managed instance group waits before
 	// it applies autohealing policies to new instances or recently recreated instances. Between 0 and 3600.
@@ -223,6 +241,9 @@ type RegionInstanceGroupManagerInitParameters struct {
 	// The region where the managed instance group resides. If not provided, the provider region is used.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
+	// Resource policies for this managed instance group. Structure is documented below.
+	ResourcePolicies *RegionInstanceGroupManagerResourcePoliciesInitParameters `json:"resourcePolicies,omitempty" tf:"resource_policies,omitempty"`
+
 	// The standby policy for stopped and suspended instances. Structure is documented below. For more information, see the official documentation.
 	StandbyPolicy *RegionInstanceGroupManagerStandbyPolicyInitParameters `json:"standbyPolicy,omitempty" tf:"standby_policy,omitempty"`
 
@@ -238,24 +259,27 @@ type RegionInstanceGroupManagerInitParameters struct {
 	// The full URL of all target pools to which new
 	// instances in the group are added. Updating the target pools attribute does
 	// not affect existing instances.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/compute/v1beta1.TargetPool
-	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v2/config/namespaced/common.SelfLinkExtractor()
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/compute/v1beta1.TargetPool
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v3/config/namespaced/common.SelfLinkExtractor()
 	// +listType=set
 	TargetPools []*string `json:"targetPools,omitempty" tf:"target_pools,omitempty"`
 
 	// References to TargetPool in compute to populate targetPools.
 	// +kubebuilder:validation:Optional
-	TargetPoolsRefs []v1.NamespacedReference `json:"targetPoolsRefs,omitempty" tf:"-"`
+	TargetPoolsRefs []v2.NamespacedReference `json:"targetPoolsRefs,omitempty" tf:"-"`
 
 	// Selector for a list of TargetPool in compute to populate targetPools.
 	// +kubebuilder:validation:Optional
-	TargetPoolsSelector *v1.NamespacedSelector `json:"targetPoolsSelector,omitempty" tf:"-"`
+	TargetPoolsSelector *v2.NamespacedSelector `json:"targetPoolsSelector,omitempty" tf:"-"`
 
 	// The target number of running instances for this managed
 	// instance group. This value will fight with autoscaler settings when set, and generally shouldn't be set
 	// when using one. If a value is required, such as to specify a creation-time target size for the MIG,
 	// lifecycle. Defaults to 0.
 	TargetSize *float64 `json:"targetSize,omitempty" tf:"target_size,omitempty"`
+
+	// The policy that specifies how the MIG creates its VMs to achieve the target size. Structure is documented below.
+	TargetSizePolicy []RegionInstanceGroupManagerTargetSizePolicyInitParameters `json:"targetSizePolicy,omitempty" tf:"target_size_policy,omitempty"`
 
 	// The target number of stopped instances for this managed instance group.
 	TargetStoppedSize *float64 `json:"targetStoppedSize,omitempty" tf:"target_stopped_size,omitempty"`
@@ -289,6 +313,12 @@ type RegionInstanceGroupManagerInstanceLifecyclePolicyInitParameters struct {
 
 	// , Specifies whether to apply the group's latest configuration when repairing a VM. Valid options are: YES, NO. If YES and you updated the group's instance template or per-instance configurations after the VM was created, then these changes are applied when VM is repaired. If NO (default), then updates are applied in accordance with the group's update policy type.
 	ForceUpdateOnRepair *string `json:"forceUpdateOnRepair,omitempty" tf:"force_update_on_repair,omitempty"`
+
+	// , Specifies the action that a MIG performs on an unhealthy VM. A VM is marked as unhealthy when the application running on that VM fails a health check. Valid options are: DEFAULT_ACTION, DO_NOTHING, REPAIR. If DEFAULT_ACTION (default), then MIG uses the same action configured for the  default_action_on_failure field. If DO_NOTHING, then MIG does not repair unhealthy VM. If REPAIR, then MIG automatically repairs an unhealthy VM by recreating it. For more information, see about repairing VMs in a MIG.
+	OnFailedHealthCheck *string `json:"onFailedHealthCheck,omitempty" tf:"on_failed_health_check,omitempty"`
+
+	// , Configuration for VM repairs in the MIG. Structure is documented below.
+	OnRepair *InstanceLifecyclePolicyOnRepairInitParameters `json:"onRepair,omitempty" tf:"on_repair,omitempty"`
 }
 
 type RegionInstanceGroupManagerInstanceLifecyclePolicyObservation struct {
@@ -298,6 +328,12 @@ type RegionInstanceGroupManagerInstanceLifecyclePolicyObservation struct {
 
 	// , Specifies whether to apply the group's latest configuration when repairing a VM. Valid options are: YES, NO. If YES and you updated the group's instance template or per-instance configurations after the VM was created, then these changes are applied when VM is repaired. If NO (default), then updates are applied in accordance with the group's update policy type.
 	ForceUpdateOnRepair *string `json:"forceUpdateOnRepair,omitempty" tf:"force_update_on_repair,omitempty"`
+
+	// , Specifies the action that a MIG performs on an unhealthy VM. A VM is marked as unhealthy when the application running on that VM fails a health check. Valid options are: DEFAULT_ACTION, DO_NOTHING, REPAIR. If DEFAULT_ACTION (default), then MIG uses the same action configured for the  default_action_on_failure field. If DO_NOTHING, then MIG does not repair unhealthy VM. If REPAIR, then MIG automatically repairs an unhealthy VM by recreating it. For more information, see about repairing VMs in a MIG.
+	OnFailedHealthCheck *string `json:"onFailedHealthCheck,omitempty" tf:"on_failed_health_check,omitempty"`
+
+	// , Configuration for VM repairs in the MIG. Structure is documented below.
+	OnRepair *InstanceLifecyclePolicyOnRepairObservation `json:"onRepair,omitempty" tf:"on_repair,omitempty"`
 }
 
 type RegionInstanceGroupManagerInstanceLifecyclePolicyParameters struct {
@@ -309,6 +345,14 @@ type RegionInstanceGroupManagerInstanceLifecyclePolicyParameters struct {
 	// , Specifies whether to apply the group's latest configuration when repairing a VM. Valid options are: YES, NO. If YES and you updated the group's instance template or per-instance configurations after the VM was created, then these changes are applied when VM is repaired. If NO (default), then updates are applied in accordance with the group's update policy type.
 	// +kubebuilder:validation:Optional
 	ForceUpdateOnRepair *string `json:"forceUpdateOnRepair,omitempty" tf:"force_update_on_repair,omitempty"`
+
+	// , Specifies the action that a MIG performs on an unhealthy VM. A VM is marked as unhealthy when the application running on that VM fails a health check. Valid options are: DEFAULT_ACTION, DO_NOTHING, REPAIR. If DEFAULT_ACTION (default), then MIG uses the same action configured for the  default_action_on_failure field. If DO_NOTHING, then MIG does not repair unhealthy VM. If REPAIR, then MIG automatically repairs an unhealthy VM by recreating it. For more information, see about repairing VMs in a MIG.
+	// +kubebuilder:validation:Optional
+	OnFailedHealthCheck *string `json:"onFailedHealthCheck,omitempty" tf:"on_failed_health_check,omitempty"`
+
+	// , Configuration for VM repairs in the MIG. Structure is documented below.
+	// +kubebuilder:validation:Optional
+	OnRepair *InstanceLifecyclePolicyOnRepairParameters `json:"onRepair,omitempty" tf:"on_repair,omitempty"`
 }
 
 type RegionInstanceGroupManagerNamedPortInitParameters struct {
@@ -361,6 +405,10 @@ type RegionInstanceGroupManagerObservation struct {
 
 	// Creation timestamp in RFC3339 text format.
 	CreationTimestamp *string `json:"creationTimestamp,omitempty" tf:"creation_timestamp,omitempty"`
+
+	// Defaults to "DELETE".
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
 
 	// An optional textual description of the instance
 	// group manager.
@@ -416,6 +464,9 @@ type RegionInstanceGroupManagerObservation struct {
 	// The region where the managed instance group resides. If not provided, the provider region is used.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
+	// Resource policies for this managed instance group. Structure is documented below.
+	ResourcePolicies *RegionInstanceGroupManagerResourcePoliciesObservation `json:"resourcePolicies,omitempty" tf:"resource_policies,omitempty"`
+
 	// The URL of the created resource.
 	SelfLink *string `json:"selfLink,omitempty" tf:"self_link,omitempty"`
 
@@ -444,6 +495,9 @@ type RegionInstanceGroupManagerObservation struct {
 	// when using one. If a value is required, such as to specify a creation-time target size for the MIG,
 	// lifecycle. Defaults to 0.
 	TargetSize *float64 `json:"targetSize,omitempty" tf:"target_size,omitempty"`
+
+	// The policy that specifies how the MIG creates its VMs to achieve the target size. Structure is documented below.
+	TargetSizePolicy []RegionInstanceGroupManagerTargetSizePolicyObservation `json:"targetSizePolicy,omitempty" tf:"target_size_policy,omitempty"`
 
 	// The target number of stopped instances for this managed instance group.
 	TargetStoppedSize *float64 `json:"targetStoppedSize,omitempty" tf:"target_stopped_size,omitempty"`
@@ -544,6 +598,10 @@ type RegionInstanceGroupManagerParameters struct {
 	// +kubebuilder:validation:Optional
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
+	// Resource policies for this managed instance group. Structure is documented below.
+	// +kubebuilder:validation:Optional
+	ResourcePolicies *RegionInstanceGroupManagerResourcePoliciesParameters `json:"resourcePolicies,omitempty" tf:"resource_policies,omitempty"`
+
 	// The standby policy for stopped and suspended instances. Structure is documented below. For more information, see the official documentation.
 	// +kubebuilder:validation:Optional
 	StandbyPolicy *RegionInstanceGroupManagerStandbyPolicyParameters `json:"standbyPolicy,omitempty" tf:"standby_policy,omitempty"`
@@ -563,19 +621,19 @@ type RegionInstanceGroupManagerParameters struct {
 	// The full URL of all target pools to which new
 	// instances in the group are added. Updating the target pools attribute does
 	// not affect existing instances.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/compute/v1beta1.TargetPool
-	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v2/config/namespaced/common.SelfLinkExtractor()
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/compute/v1beta1.TargetPool
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v3/config/namespaced/common.SelfLinkExtractor()
 	// +kubebuilder:validation:Optional
 	// +listType=set
 	TargetPools []*string `json:"targetPools,omitempty" tf:"target_pools,omitempty"`
 
 	// References to TargetPool in compute to populate targetPools.
 	// +kubebuilder:validation:Optional
-	TargetPoolsRefs []v1.NamespacedReference `json:"targetPoolsRefs,omitempty" tf:"-"`
+	TargetPoolsRefs []v2.NamespacedReference `json:"targetPoolsRefs,omitempty" tf:"-"`
 
 	// Selector for a list of TargetPool in compute to populate targetPools.
 	// +kubebuilder:validation:Optional
-	TargetPoolsSelector *v1.NamespacedSelector `json:"targetPoolsSelector,omitempty" tf:"-"`
+	TargetPoolsSelector *v2.NamespacedSelector `json:"targetPoolsSelector,omitempty" tf:"-"`
 
 	// The target number of running instances for this managed
 	// instance group. This value will fight with autoscaler settings when set, and generally shouldn't be set
@@ -583,6 +641,10 @@ type RegionInstanceGroupManagerParameters struct {
 	// lifecycle. Defaults to 0.
 	// +kubebuilder:validation:Optional
 	TargetSize *float64 `json:"targetSize,omitempty" tf:"target_size,omitempty"`
+
+	// The policy that specifies how the MIG creates its VMs to achieve the target size. Structure is documented below.
+	// +kubebuilder:validation:Optional
+	TargetSizePolicy []RegionInstanceGroupManagerTargetSizePolicyParameters `json:"targetSizePolicy,omitempty" tf:"target_size_policy,omitempty"`
 
 	// The target number of stopped instances for this managed instance group.
 	// +kubebuilder:validation:Optional
@@ -613,6 +675,25 @@ type RegionInstanceGroupManagerParameters struct {
 	// instances to be stable before returning. The possible values are STABLE and UPDATED
 	// +kubebuilder:validation:Optional
 	WaitForInstancesStatus *string `json:"waitForInstancesStatus,omitempty" tf:"wait_for_instances_status,omitempty"`
+}
+
+type RegionInstanceGroupManagerResourcePoliciesInitParameters struct {
+
+	// The URL of the workload policy that is specified for this managed instance group. It can be a full or partial URL.
+	WorkloadPolicy *string `json:"workloadPolicy,omitempty" tf:"workload_policy,omitempty"`
+}
+
+type RegionInstanceGroupManagerResourcePoliciesObservation struct {
+
+	// The URL of the workload policy that is specified for this managed instance group. It can be a full or partial URL.
+	WorkloadPolicy *string `json:"workloadPolicy,omitempty" tf:"workload_policy,omitempty"`
+}
+
+type RegionInstanceGroupManagerResourcePoliciesParameters struct {
+
+	// The URL of the workload policy that is specified for this managed instance group. It can be a full or partial URL.
+	// +kubebuilder:validation:Optional
+	WorkloadPolicy *string `json:"workloadPolicy,omitempty" tf:"workload_policy,omitempty"`
 }
 
 type RegionInstanceGroupManagerStandbyPolicyInitParameters struct {
@@ -767,6 +848,25 @@ type RegionInstanceGroupManagerStatusObservation struct {
 type RegionInstanceGroupManagerStatusParameters struct {
 }
 
+type RegionInstanceGroupManagerTargetSizePolicyInitParameters struct {
+
+	// The mode of target size policy based on which the MIG creates its VMs individually or all at once. Values: "BULK", "INDIVIDUAL".
+	Mode *string `json:"mode,omitempty" tf:"mode,omitempty"`
+}
+
+type RegionInstanceGroupManagerTargetSizePolicyObservation struct {
+
+	// The mode of target size policy based on which the MIG creates its VMs individually or all at once. Values: "BULK", "INDIVIDUAL".
+	Mode *string `json:"mode,omitempty" tf:"mode,omitempty"`
+}
+
+type RegionInstanceGroupManagerTargetSizePolicyParameters struct {
+
+	// The mode of target size policy based on which the MIG creates its VMs individually or all at once. Values: "BULK", "INDIVIDUAL".
+	// +kubebuilder:validation:Optional
+	Mode *string `json:"mode" tf:"mode,omitempty"`
+}
+
 type RegionInstanceGroupManagerUpdatePolicyInitParameters struct {
 
 	// - The instance redistribution policy for regional managed instance groups. Valid values are: "PROACTIVE", "NONE". If PROACTIVE (default), the group attempts to maintain an even distribution of VM instances across zones in the region. If NONE, proactive redistribution is disabled.
@@ -869,17 +969,17 @@ type RegionInstanceGroupManagerUpdatePolicyParameters struct {
 type RegionInstanceGroupManagerVersionInitParameters struct {
 
 	// - The full URL to an instance template from which all new instances of this version will be created.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/compute/v1beta1.InstanceTemplate
-	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v2/config/namespaced/common.ExtractResourceID()
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/compute/v1beta1.InstanceTemplate
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v3/config/namespaced/common.ExtractResourceID()
 	InstanceTemplate *string `json:"instanceTemplate,omitempty" tf:"instance_template,omitempty"`
 
 	// Reference to a InstanceTemplate in compute to populate instanceTemplate.
 	// +kubebuilder:validation:Optional
-	InstanceTemplateRef *v1.NamespacedReference `json:"instanceTemplateRef,omitempty" tf:"-"`
+	InstanceTemplateRef *v2.NamespacedReference `json:"instanceTemplateRef,omitempty" tf:"-"`
 
 	// Selector for a InstanceTemplate in compute to populate instanceTemplate.
 	// +kubebuilder:validation:Optional
-	InstanceTemplateSelector *v1.NamespacedSelector `json:"instanceTemplateSelector,omitempty" tf:"-"`
+	InstanceTemplateSelector *v2.NamespacedSelector `json:"instanceTemplateSelector,omitempty" tf:"-"`
 
 	// - Version name.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
@@ -903,18 +1003,18 @@ type RegionInstanceGroupManagerVersionObservation struct {
 type RegionInstanceGroupManagerVersionParameters struct {
 
 	// - The full URL to an instance template from which all new instances of this version will be created.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/compute/v1beta1.InstanceTemplate
-	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v2/config/namespaced/common.ExtractResourceID()
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/compute/v1beta1.InstanceTemplate
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v3/config/namespaced/common.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	InstanceTemplate *string `json:"instanceTemplate,omitempty" tf:"instance_template,omitempty"`
 
 	// Reference to a InstanceTemplate in compute to populate instanceTemplate.
 	// +kubebuilder:validation:Optional
-	InstanceTemplateRef *v1.NamespacedReference `json:"instanceTemplateRef,omitempty" tf:"-"`
+	InstanceTemplateRef *v2.NamespacedReference `json:"instanceTemplateRef,omitempty" tf:"-"`
 
 	// Selector for a InstanceTemplate in compute to populate instanceTemplate.
 	// +kubebuilder:validation:Optional
-	InstanceTemplateSelector *v1.NamespacedSelector `json:"instanceTemplateSelector,omitempty" tf:"-"`
+	InstanceTemplateSelector *v2.NamespacedSelector `json:"instanceTemplateSelector,omitempty" tf:"-"`
 
 	// - Version name.
 	// +kubebuilder:validation:Optional
@@ -1016,8 +1116,8 @@ type RegionInstanceGroupManagerSpec struct {
 
 // RegionInstanceGroupManagerStatus defines the observed state of RegionInstanceGroupManager.
 type RegionInstanceGroupManagerStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        RegionInstanceGroupManagerObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               RegionInstanceGroupManagerObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true

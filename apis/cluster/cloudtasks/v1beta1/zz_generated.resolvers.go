@@ -10,13 +10,12 @@ import (
 	"context"
 	reference "github.com/crossplane/crossplane-runtime/v2/pkg/reference"
 	xpresource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
-	resource "github.com/crossplane/upjet/v2/pkg/resource"
 	errors "github.com/pkg/errors"
-	apisresolver "github.com/upbound/provider-gcp/v2/internal/apis"
+	apisresolver "github.com/upbound/provider-gcp/v3/internal/apis"
 	client "sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-func (mg *Queue) ResolveReferences( // ResolveReferences of this Queue.
+func (mg *QueueIAMMember) ResolveReferences( // ResolveReferences of this QueueIAMMember.
 	ctx context.Context, c client.Reader) error {
 	var m xpresource.Managed
 	var l xpresource.ManagedList
@@ -24,60 +23,32 @@ func (mg *Queue) ResolveReferences( // ResolveReferences of this Queue.
 
 	var rsp reference.ResolutionResponse
 	var err error
-
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.HTTPTarget); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.HTTPTarget[i3].OAuthToken); i4++ {
-			{
-				m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "ServiceAccount", "ServiceAccountList")
-				if err != nil {
-					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-				}
-				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmail),
-					Extract:      resource.ExtractParamPath("email", true),
-					Namespace:    mg.GetNamespace(),
-					Reference:    mg.Spec.ForProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmailRef,
-					Selector:     mg.Spec.ForProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmailSelector,
-					To:           reference.To{List: l, Managed: m},
-				})
-			}
-			if err != nil {
-				return errors.Wrap(err, "mg.Spec.ForProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmail")
-			}
-			mg.Spec.ForProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmail = reference.ToPtrValue(rsp.ResolvedValue)
-			mg.Spec.ForProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmailRef = rsp.ResolvedReference
-
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudtasks.gcp.upbound.io", "v1beta2", "Queue", "QueueList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.HTTPTarget); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.ForProvider.HTTPTarget[i3].OidcToken); i4++ {
-			{
-				m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "ServiceAccount", "ServiceAccountList")
-				if err != nil {
-					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-				}
-				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmail),
-					Extract:      resource.ExtractParamPath("email", true),
-					Namespace:    mg.GetNamespace(),
-					Reference:    mg.Spec.ForProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmailRef,
-					Selector:     mg.Spec.ForProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmailSelector,
-					To:           reference.To{List: l, Managed: m},
-				})
-			}
-			if err != nil {
-				return errors.Wrap(err, "mg.Spec.ForProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmail")
-			}
-			mg.Spec.ForProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmail = reference.ToPtrValue(rsp.ResolvedValue)
-			mg.Spec.ForProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmailRef = rsp.ResolvedReference
 
-		}
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Name),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.NameRef,
+			Selector:     mg.Spec.ForProvider.NameSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
 	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.Name")
+	}
+	mg.Spec.ForProvider.Name = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.NameRef = rsp.ResolvedReference
 	{
 		m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
+
 		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Project),
 			Extract:      reference.ExternalName(),
@@ -92,60 +63,32 @@ func (mg *Queue) ResolveReferences( // ResolveReferences of this Queue.
 	}
 	mg.Spec.ForProvider.Project = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.ProjectRef = rsp.ResolvedReference
-
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.HTTPTarget); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.HTTPTarget[i3].OAuthToken); i4++ {
-			{
-				m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "ServiceAccount", "ServiceAccountList")
-				if err != nil {
-					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-				}
-				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmail),
-					Extract:      resource.ExtractParamPath("email", true),
-					Namespace:    mg.GetNamespace(),
-					Reference:    mg.Spec.InitProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmailRef,
-					Selector:     mg.Spec.InitProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmailSelector,
-					To:           reference.To{List: l, Managed: m},
-				})
-			}
-			if err != nil {
-				return errors.Wrap(err, "mg.Spec.InitProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmail")
-			}
-			mg.Spec.InitProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmail = reference.ToPtrValue(rsp.ResolvedValue)
-			mg.Spec.InitProvider.HTTPTarget[i3].OAuthToken[i4].ServiceAccountEmailRef = rsp.ResolvedReference
-
+	{
+		m, l, err = apisresolver.GetManagedResource("cloudtasks.gcp.upbound.io", "v1beta2", "Queue", "QueueList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-	}
-	for i3 := 0; i3 < len(mg.Spec.InitProvider.HTTPTarget); i3++ {
-		for i4 := 0; i4 < len(mg.Spec.InitProvider.HTTPTarget[i3].OidcToken); i4++ {
-			{
-				m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "ServiceAccount", "ServiceAccountList")
-				if err != nil {
-					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-				}
-				rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmail),
-					Extract:      resource.ExtractParamPath("email", true),
-					Namespace:    mg.GetNamespace(),
-					Reference:    mg.Spec.InitProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmailRef,
-					Selector:     mg.Spec.InitProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmailSelector,
-					To:           reference.To{List: l, Managed: m},
-				})
-			}
-			if err != nil {
-				return errors.Wrap(err, "mg.Spec.InitProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmail")
-			}
-			mg.Spec.InitProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmail = reference.ToPtrValue(rsp.ResolvedValue)
-			mg.Spec.InitProvider.HTTPTarget[i3].OidcToken[i4].ServiceAccountEmailRef = rsp.ResolvedReference
 
-		}
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Name),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.NameRef,
+			Selector:     mg.Spec.InitProvider.NameSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
 	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.Name")
+	}
+	mg.Spec.InitProvider.Name = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.NameRef = rsp.ResolvedReference
 	{
 		m, l, err = apisresolver.GetManagedResource("cloudplatform.gcp.upbound.io", "v1beta1", "Project", "ProjectList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
+
 		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Project),
 			Extract:      reference.ExternalName(),

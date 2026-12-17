@@ -10,8 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
-	v2 "github.com/crossplane/crossplane-runtime/v2/apis/common/v2"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type NotificationChannelInitParameters struct {
@@ -62,6 +61,10 @@ type NotificationChannelInitParameters struct {
 
 type NotificationChannelObservation struct {
 
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
+
 	// An optional human-readable description of this notification channel. This description may provide additional details, beyond the display name, for the channel. This may not exceed 1024 Unicode characters.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
@@ -104,7 +107,7 @@ type NotificationChannelObservation struct {
 	// Credentials may not be specified in both locations and will cause an error. Changing from one location
 	// to a different credential configuration in the config will require an apply to update state.
 	// Structure is documented below.
-	SensitiveLabels *SensitiveLabelsParameters `json:"sensitiveLabels,omitempty" tf:"sensitive_labels,omitempty"`
+	SensitiveLabels *SensitiveLabelsObservation `json:"sensitiveLabels,omitempty" tf:"sensitive_labels,omitempty"`
 
 	// The type of the notification channel. This field matches the value of the NotificationChannelDescriptor.type field. See https://cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.notificationChannelDescriptors/list to get the list of valid values such as "email", "slack", etc...
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
@@ -176,18 +179,27 @@ type SensitiveLabelsInitParameters struct {
 
 	// An authorization token for a notification channel. Channel types that support this field include: slack
 	// Note: This property is sensitive and will not be displayed in the plan.
-	AuthTokenSecretRef *v1.LocalSecretKeySelector `json:"authTokenSecretRef,omitempty" tf:"-"`
+	AuthTokenSecretRef *v2.LocalSecretKeySelector `json:"authTokenSecretRef,omitempty" tf:"-"`
 
 	// An password for a notification channel. Channel types that support this field include: webhook_basicauth
 	// Note: This property is sensitive and will not be displayed in the plan.
-	PasswordSecretRef *v1.LocalSecretKeySelector `json:"passwordSecretRef,omitempty" tf:"-"`
+	PasswordSecretRef *v2.LocalSecretKeySelector `json:"passwordSecretRef,omitempty" tf:"-"`
 
 	// An servicekey token for a notification channel. Channel types that support this field include: pagerduty
 	// Note: This property is sensitive and will not be displayed in the plan.
-	ServiceKeySecretRef *v1.LocalSecretKeySelector `json:"serviceKeySecretRef,omitempty" tf:"-"`
+	ServiceKeySecretRef *v2.LocalSecretKeySelector `json:"serviceKeySecretRef,omitempty" tf:"-"`
 }
 
 type SensitiveLabelsObservation struct {
+
+	// Triggers update of auth_token_wo write-only. Increment this value when an update to auth_token_wo is needed. For more info see updating write-only arguments
+	AuthTokenWoVersion *string `json:"authTokenWoVersion,omitempty" tf:"auth_token_wo_version,omitempty"`
+
+	// Triggers update of password_wo write-only. Increment this value when an update to password_wo is needed. For more info see updating write-only arguments
+	PasswordWoVersion *string `json:"passwordWoVersion,omitempty" tf:"password_wo_version,omitempty"`
+
+	// Triggers update of service_key_wo write-only. Increment this value when an update to service_key_wo is needed. For more info see updating write-only arguments
+	ServiceKeyWoVersion *string `json:"serviceKeyWoVersion,omitempty" tf:"service_key_wo_version,omitempty"`
 }
 
 type SensitiveLabelsParameters struct {
@@ -195,17 +207,17 @@ type SensitiveLabelsParameters struct {
 	// An authorization token for a notification channel. Channel types that support this field include: slack
 	// Note: This property is sensitive and will not be displayed in the plan.
 	// +kubebuilder:validation:Optional
-	AuthTokenSecretRef *v1.LocalSecretKeySelector `json:"authTokenSecretRef,omitempty" tf:"-"`
+	AuthTokenSecretRef *v2.LocalSecretKeySelector `json:"authTokenSecretRef,omitempty" tf:"-"`
 
 	// An password for a notification channel. Channel types that support this field include: webhook_basicauth
 	// Note: This property is sensitive and will not be displayed in the plan.
 	// +kubebuilder:validation:Optional
-	PasswordSecretRef *v1.LocalSecretKeySelector `json:"passwordSecretRef,omitempty" tf:"-"`
+	PasswordSecretRef *v2.LocalSecretKeySelector `json:"passwordSecretRef,omitempty" tf:"-"`
 
 	// An servicekey token for a notification channel. Channel types that support this field include: pagerduty
 	// Note: This property is sensitive and will not be displayed in the plan.
 	// +kubebuilder:validation:Optional
-	ServiceKeySecretRef *v1.LocalSecretKeySelector `json:"serviceKeySecretRef,omitempty" tf:"-"`
+	ServiceKeySecretRef *v2.LocalSecretKeySelector `json:"serviceKeySecretRef,omitempty" tf:"-"`
 }
 
 // NotificationChannelSpec defines the desired state of NotificationChannel
@@ -227,8 +239,8 @@ type NotificationChannelSpec struct {
 
 // NotificationChannelStatus defines the observed state of NotificationChannel.
 type NotificationChannelStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        NotificationChannelObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               NotificationChannelObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true

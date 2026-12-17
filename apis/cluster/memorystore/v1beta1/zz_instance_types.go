@@ -10,7 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type AofConfigInitParameters struct {
@@ -165,17 +165,17 @@ type CrossInstanceReplicationConfigParameters struct {
 type CrossInstanceReplicationConfigPrimaryInstanceInitParameters struct {
 
 	// The full resource path of the Nth instance in the format: projects/{project}/locations/{region}/instance/{instance-id}
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/memorystore/v1beta1.Instance
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/memorystore/v1beta1.Instance
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	Instance *string `json:"instance,omitempty" tf:"instance,omitempty"`
 
 	// Reference to a Instance in memorystore to populate instance.
 	// +kubebuilder:validation:Optional
-	InstanceRef *v1.Reference `json:"instanceRef,omitempty" tf:"-"`
+	InstanceRef *v2.Reference `json:"instanceRef,omitempty" tf:"-"`
 
 	// Selector for a Instance in memorystore to populate instance.
 	// +kubebuilder:validation:Optional
-	InstanceSelector *v1.Selector `json:"instanceSelector,omitempty" tf:"-"`
+	InstanceSelector *v2.Selector `json:"instanceSelector,omitempty" tf:"-"`
 }
 
 type CrossInstanceReplicationConfigPrimaryInstanceObservation struct {
@@ -190,18 +190,18 @@ type CrossInstanceReplicationConfigPrimaryInstanceObservation struct {
 type CrossInstanceReplicationConfigPrimaryInstanceParameters struct {
 
 	// The full resource path of the Nth instance in the format: projects/{project}/locations/{region}/instance/{instance-id}
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/memorystore/v1beta1.Instance
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/memorystore/v1beta1.Instance
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	Instance *string `json:"instance,omitempty" tf:"instance,omitempty"`
 
 	// Reference to a Instance in memorystore to populate instance.
 	// +kubebuilder:validation:Optional
-	InstanceRef *v1.Reference `json:"instanceRef,omitempty" tf:"-"`
+	InstanceRef *v2.Reference `json:"instanceRef,omitempty" tf:"-"`
 
 	// Selector for a Instance in memorystore to populate instance.
 	// +kubebuilder:validation:Optional
-	InstanceSelector *v1.Selector `json:"instanceSelector,omitempty" tf:"-"`
+	InstanceSelector *v2.Selector `json:"instanceSelector,omitempty" tf:"-"`
 }
 
 type DesiredAutoCreatedEndpointsInitParameters struct {
@@ -209,17 +209,17 @@ type DesiredAutoCreatedEndpointsInitParameters struct {
 	// (Output)
 	// Output only. The consumer network where the IP address resides, in the form of
 	// projects/{project_id}/global/networks/{network_id}.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.Network
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.Network
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	Network *string `json:"network,omitempty" tf:"network,omitempty"`
 
 	// Reference to a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkRef *v1.Reference `json:"networkRef,omitempty" tf:"-"`
+	NetworkRef *v2.Reference `json:"networkRef,omitempty" tf:"-"`
 
 	// Selector for a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkSelector *v1.Selector `json:"networkSelector,omitempty" tf:"-"`
+	NetworkSelector *v2.Selector `json:"networkSelector,omitempty" tf:"-"`
 
 	// (Output)
 	// Output only. The consumer project_id where the forwarding rule is created from.
@@ -243,18 +243,18 @@ type DesiredAutoCreatedEndpointsParameters struct {
 	// (Output)
 	// Output only. The consumer network where the IP address resides, in the form of
 	// projects/{project_id}/global/networks/{network_id}.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.Network
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.Network
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	Network *string `json:"network,omitempty" tf:"network,omitempty"`
 
 	// Reference to a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkRef *v1.Reference `json:"networkRef,omitempty" tf:"-"`
+	NetworkRef *v2.Reference `json:"networkRef,omitempty" tf:"-"`
 
 	// Selector for a Network in compute to populate network.
 	// +kubebuilder:validation:Optional
-	NetworkSelector *v1.Selector `json:"networkSelector,omitempty" tf:"-"`
+	NetworkSelector *v2.Selector `json:"networkSelector,omitempty" tf:"-"`
 
 	// (Output)
 	// Output only. The consumer project_id where the forwarding rule is created from.
@@ -385,9 +385,14 @@ type GcsSourceParameters struct {
 
 type InstanceInitParameters struct {
 
+	// The name of the ACL policy to attach to the instance.
+	// Format: projects/{project}/locations/{location}/aclPolicies/{acl_policy}
+	ACLPolicy *string `json:"aclPolicy,omitempty" tf:"acl_policy,omitempty"`
+
 	// Optional. Immutable. Authorization mode of the instance. Possible values:
 	// AUTH_DISABLED
-	// IAM_AUTH
+	// IAM_AUTH.
+	// TOKEN_AUTH is also supported, but only available in the google-beta provider.
 	AuthorizationMode *string `json:"authorizationMode,omitempty" tf:"authorization_mode,omitempty"`
 
 	// The automated backup config for a instance.
@@ -404,7 +409,6 @@ type InstanceInitParameters struct {
 	// Immutable. User inputs for the auto-created endpoints connections.
 	DesiredAutoCreatedEndpoints []DesiredAutoCreatedEndpointsInitParameters `json:"desiredAutoCreatedEndpoints,omitempty" tf:"desired_auto_created_endpoints,omitempty"`
 
-	// desired_psc_auto_connections is deprecated  Use desired_auto_created_endpoints instead.
 	DesiredPscAutoConnections []DesiredPscAutoConnectionsInitParameters `json:"desiredPscAutoConnections,omitempty" tf:"desired_psc_auto_connections,omitempty"`
 
 	// Optional. User-provided engine configurations for the instance.
@@ -431,6 +435,10 @@ type InstanceInitParameters struct {
 	// Structure is documented below.
 	MaintenancePolicy *MaintenancePolicyInitParameters `json:"maintenancePolicy,omitempty" tf:"maintenance_policy,omitempty"`
 
+	// This field can be used to trigger self service update to indicate the desired maintenance version. The input to this field can be determined by the available_maintenance_versions field.
+	// Note: This field can only be specified when updating an existing cluster to a newer version. Downgrades are currently not supported!
+	MaintenanceVersion *string `json:"maintenanceVersion,omitempty" tf:"maintenance_version,omitempty"`
+
 	// Managed backup source for the instance.
 	// Structure is documented below.
 	ManagedBackupSource *ManagedBackupSourceInitParameters `json:"managedBackupSource,omitempty" tf:"managed_backup_source,omitempty"`
@@ -445,9 +453,15 @@ type InstanceInitParameters struct {
 	// Optional. Machine type for individual nodes of the instance.
 	// Possible values:
 	// SHARED_CORE_NANO
+	// CUSTOM_PICO
+	// CUSTOM_MICRO
+	// CUSTOM_MINI
 	// HIGHMEM_MEDIUM
+	// HIGHCPU_MEDIUM
 	// HIGHMEM_XLARGE
 	// STANDARD_SMALL
+	// STANDARD_LARGE
+	// HIGHMEM_2XLARGE
 	NodeType *string `json:"nodeType,omitempty" tf:"node_type,omitempty"`
 
 	// Represents persistence configuration for a instance.
@@ -460,6 +474,26 @@ type InstanceInitParameters struct {
 
 	// Optional. Number of replica nodes per shard. If omitted the default is 0 replicas.
 	ReplicaCount *float64 `json:"replicaCount,omitempty" tf:"replica_count,omitempty"`
+
+	// The serverCaMode for the TLS enabled Memorystore instance.
+	// If not provided, GOOGLE_MANAGED_PER_INSTANCE_CA will be used as default
+	// Possible values are: GOOGLE_MANAGED_PER_INSTANCE_CA, GOOGLE_MANAGED_SHARED_CA, CUSTOMER_MANAGED_CAS_CA, SERVER_CA_MODE_UNSPECIFIED.
+	ServerCAMode *string `json:"serverCaMode,omitempty" tf:"server_ca_mode,omitempty"`
+
+	// The resource name of the server CA pool for an instance with CUSTOMER_MANAGED_CAS_CA
+	// as the server_ca_mode.
+	// Format: projects/{project}/locations/{region}/caPools/{caPoolId}
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/privateca/v1beta2.CAPool
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	ServerCAPool *string `json:"serverCaPool,omitempty" tf:"server_ca_pool,omitempty"`
+
+	// Reference to a CAPool in privateca to populate serverCaPool.
+	// +kubebuilder:validation:Optional
+	ServerCAPoolRef *v2.Reference `json:"serverCaPoolRef,omitempty" tf:"-"`
+
+	// Selector for a CAPool in privateca to populate serverCaPool.
+	// +kubebuilder:validation:Optional
+	ServerCAPoolSelector *v2.Selector `json:"serverCaPoolSelector,omitempty" tf:"-"`
 
 	// Required. Number of shards for the instance.
 	ShardCount *float64 `json:"shardCount,omitempty" tf:"shard_count,omitempty"`
@@ -477,14 +511,22 @@ type InstanceInitParameters struct {
 
 type InstanceObservation struct {
 
+	// The name of the ACL policy to attach to the instance.
+	// Format: projects/{project}/locations/{location}/aclPolicies/{acl_policy}
+	ACLPolicy *string `json:"aclPolicy,omitempty" tf:"acl_policy,omitempty"`
+
 	// Optional. Immutable. Authorization mode of the instance. Possible values:
 	// AUTH_DISABLED
-	// IAM_AUTH
+	// IAM_AUTH.
+	// TOKEN_AUTH is also supported, but only available in the google-beta provider.
 	AuthorizationMode *string `json:"authorizationMode,omitempty" tf:"authorization_mode,omitempty"`
 
 	// The automated backup config for a instance.
 	// Structure is documented below.
 	AutomatedBackupConfig *AutomatedBackupConfigObservation `json:"automatedBackupConfig,omitempty" tf:"automated_backup_config,omitempty"`
+
+	// This field is used to determine the available maintenance versions for the self service update.
+	AvailableMaintenanceVersions []*string `json:"availableMaintenanceVersions,omitempty" tf:"available_maintenance_versions,omitempty"`
 
 	// The backup collection full resource name.
 	// Example: projects/{project}/locations/{location}/backupCollections/{collection}
@@ -497,13 +539,16 @@ type InstanceObservation struct {
 	// Structure is documented below.
 	CrossInstanceReplicationConfig *CrossInstanceReplicationConfigObservation `json:"crossInstanceReplicationConfig,omitempty" tf:"cross_instance_replication_config,omitempty"`
 
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
+
 	// Optional. If set to true deletion of the instance will fail.
 	DeletionProtectionEnabled *bool `json:"deletionProtectionEnabled,omitempty" tf:"deletion_protection_enabled,omitempty"`
 
 	// Immutable. User inputs for the auto-created endpoints connections.
 	DesiredAutoCreatedEndpoints []DesiredAutoCreatedEndpointsObservation `json:"desiredAutoCreatedEndpoints,omitempty" tf:"desired_auto_created_endpoints,omitempty"`
 
-	// desired_psc_auto_connections is deprecated  Use desired_auto_created_endpoints instead.
 	DesiredPscAutoConnections []DesiredPscAutoConnectionsObservation `json:"desiredPscAutoConnections,omitempty" tf:"desired_psc_auto_connections,omitempty"`
 
 	// (Deprecated)
@@ -513,6 +558,9 @@ type InstanceObservation struct {
 
 	// +mapType=granular
 	EffectiveLabels map[string]*string `json:"effectiveLabels,omitempty" tf:"effective_labels,omitempty"`
+
+	// This field represents the actual maintenance version of the cluster.
+	EffectiveMaintenanceVersion *string `json:"effectiveMaintenanceVersion,omitempty" tf:"effective_maintenance_version,omitempty"`
 
 	// Endpoints for the instance.
 	// Structure is documented below.
@@ -531,6 +579,9 @@ type InstanceObservation struct {
 
 	// an identifier for the resource with format projects/{{project}}/locations/{{location}}/instances/{{instance_id}}
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Whether the ACL policy is in sync with the cluster.
+	IsACLPolicyInSync *bool `json:"isAclPolicyInSync,omitempty" tf:"is_acl_policy_in_sync,omitempty"`
 
 	// The KMS key used to encrypt the at-rest data of the cluster
 	KMSKey *string `json:"kmsKey,omitempty" tf:"kms_key,omitempty"`
@@ -551,6 +602,10 @@ type InstanceObservation struct {
 	// Upcoming maintenance schedule.
 	// Structure is documented below.
 	MaintenanceSchedule []MaintenanceScheduleObservation `json:"maintenanceSchedule,omitempty" tf:"maintenance_schedule,omitempty"`
+
+	// This field can be used to trigger self service update to indicate the desired maintenance version. The input to this field can be determined by the available_maintenance_versions field.
+	// Note: This field can only be specified when updating an existing cluster to a newer version. Downgrades are currently not supported!
+	MaintenanceVersion *string `json:"maintenanceVersion,omitempty" tf:"maintenance_version,omitempty"`
 
 	// Managed backup source for the instance.
 	// Structure is documented below.
@@ -578,9 +633,15 @@ type InstanceObservation struct {
 	// Optional. Machine type for individual nodes of the instance.
 	// Possible values:
 	// SHARED_CORE_NANO
+	// CUSTOM_PICO
+	// CUSTOM_MICRO
+	// CUSTOM_MINI
 	// HIGHMEM_MEDIUM
+	// HIGHCPU_MEDIUM
 	// HIGHMEM_XLARGE
 	// STANDARD_SMALL
+	// STANDARD_LARGE
+	// HIGHMEM_2XLARGE
 	NodeType *string `json:"nodeType,omitempty" tf:"node_type,omitempty"`
 
 	// Represents persistence configuration for a instance.
@@ -602,6 +663,16 @@ type InstanceObservation struct {
 
 	// Optional. Number of replica nodes per shard. If omitted the default is 0 replicas.
 	ReplicaCount *float64 `json:"replicaCount,omitempty" tf:"replica_count,omitempty"`
+
+	// The serverCaMode for the TLS enabled Memorystore instance.
+	// If not provided, GOOGLE_MANAGED_PER_INSTANCE_CA will be used as default
+	// Possible values are: GOOGLE_MANAGED_PER_INSTANCE_CA, GOOGLE_MANAGED_SHARED_CA, CUSTOMER_MANAGED_CAS_CA, SERVER_CA_MODE_UNSPECIFIED.
+	ServerCAMode *string `json:"serverCaMode,omitempty" tf:"server_ca_mode,omitempty"`
+
+	// The resource name of the server CA pool for an instance with CUSTOMER_MANAGED_CAS_CA
+	// as the server_ca_mode.
+	// Format: projects/{project}/locations/{region}/caPools/{caPoolId}
+	ServerCAPool *string `json:"serverCaPool,omitempty" tf:"server_ca_pool,omitempty"`
 
 	// Required. Number of shards for the instance.
 	ShardCount *float64 `json:"shardCount,omitempty" tf:"shard_count,omitempty"`
@@ -642,9 +713,15 @@ type InstanceObservation struct {
 
 type InstanceParameters struct {
 
+	// The name of the ACL policy to attach to the instance.
+	// Format: projects/{project}/locations/{location}/aclPolicies/{acl_policy}
+	// +kubebuilder:validation:Optional
+	ACLPolicy *string `json:"aclPolicy,omitempty" tf:"acl_policy,omitempty"`
+
 	// Optional. Immutable. Authorization mode of the instance. Possible values:
 	// AUTH_DISABLED
-	// IAM_AUTH
+	// IAM_AUTH.
+	// TOKEN_AUTH is also supported, but only available in the google-beta provider.
 	// +kubebuilder:validation:Optional
 	AuthorizationMode *string `json:"authorizationMode,omitempty" tf:"authorization_mode,omitempty"`
 
@@ -666,7 +743,6 @@ type InstanceParameters struct {
 	// +kubebuilder:validation:Optional
 	DesiredAutoCreatedEndpoints []DesiredAutoCreatedEndpointsParameters `json:"desiredAutoCreatedEndpoints,omitempty" tf:"desired_auto_created_endpoints,omitempty"`
 
-	// desired_psc_auto_connections is deprecated  Use desired_auto_created_endpoints instead.
 	// +kubebuilder:validation:Optional
 	DesiredPscAutoConnections []DesiredPscAutoConnectionsParameters `json:"desiredPscAutoConnections,omitempty" tf:"desired_psc_auto_connections,omitempty"`
 
@@ -704,6 +780,11 @@ type InstanceParameters struct {
 	// +kubebuilder:validation:Optional
 	MaintenancePolicy *MaintenancePolicyParameters `json:"maintenancePolicy,omitempty" tf:"maintenance_policy,omitempty"`
 
+	// This field can be used to trigger self service update to indicate the desired maintenance version. The input to this field can be determined by the available_maintenance_versions field.
+	// Note: This field can only be specified when updating an existing cluster to a newer version. Downgrades are currently not supported!
+	// +kubebuilder:validation:Optional
+	MaintenanceVersion *string `json:"maintenanceVersion,omitempty" tf:"maintenance_version,omitempty"`
+
 	// Managed backup source for the instance.
 	// Structure is documented below.
 	// +kubebuilder:validation:Optional
@@ -720,9 +801,15 @@ type InstanceParameters struct {
 	// Optional. Machine type for individual nodes of the instance.
 	// Possible values:
 	// SHARED_CORE_NANO
+	// CUSTOM_PICO
+	// CUSTOM_MICRO
+	// CUSTOM_MINI
 	// HIGHMEM_MEDIUM
+	// HIGHCPU_MEDIUM
 	// HIGHMEM_XLARGE
 	// STANDARD_SMALL
+	// STANDARD_LARGE
+	// HIGHMEM_2XLARGE
 	// +kubebuilder:validation:Optional
 	NodeType *string `json:"nodeType,omitempty" tf:"node_type,omitempty"`
 
@@ -739,6 +826,28 @@ type InstanceParameters struct {
 	// Optional. Number of replica nodes per shard. If omitted the default is 0 replicas.
 	// +kubebuilder:validation:Optional
 	ReplicaCount *float64 `json:"replicaCount,omitempty" tf:"replica_count,omitempty"`
+
+	// The serverCaMode for the TLS enabled Memorystore instance.
+	// If not provided, GOOGLE_MANAGED_PER_INSTANCE_CA will be used as default
+	// Possible values are: GOOGLE_MANAGED_PER_INSTANCE_CA, GOOGLE_MANAGED_SHARED_CA, CUSTOMER_MANAGED_CAS_CA, SERVER_CA_MODE_UNSPECIFIED.
+	// +kubebuilder:validation:Optional
+	ServerCAMode *string `json:"serverCaMode,omitempty" tf:"server_ca_mode,omitempty"`
+
+	// The resource name of the server CA pool for an instance with CUSTOMER_MANAGED_CAS_CA
+	// as the server_ca_mode.
+	// Format: projects/{project}/locations/{region}/caPools/{caPoolId}
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/privateca/v1beta2.CAPool
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	ServerCAPool *string `json:"serverCaPool,omitempty" tf:"server_ca_pool,omitempty"`
+
+	// Reference to a CAPool in privateca to populate serverCaPool.
+	// +kubebuilder:validation:Optional
+	ServerCAPoolRef *v2.Reference `json:"serverCaPoolRef,omitempty" tf:"-"`
+
+	// Selector for a CAPool in privateca to populate serverCaPool.
+	// +kubebuilder:validation:Optional
+	ServerCAPoolSelector *v2.Selector `json:"serverCaPoolSelector,omitempty" tf:"-"`
 
 	// Required. Number of shards for the instance.
 	// +kubebuilder:validation:Optional
@@ -1375,8 +1484,8 @@ type ZoneDistributionConfigParameters struct {
 
 // InstanceSpec defines the desired state of Instance
 type InstanceSpec struct {
-	v1.ResourceSpec `json:",inline"`
-	ForProvider     InstanceParameters `json:"forProvider"`
+	v2.ClusterManagedResourceSpec `json:",inline"`
+	ForProvider                   InstanceParameters `json:"forProvider"`
 	// THIS IS A BETA FIELD. It will be honored
 	// unless the Management Policies feature flag is disabled.
 	// InitProvider holds the same fields as ForProvider, with the exception
@@ -1392,8 +1501,8 @@ type InstanceSpec struct {
 
 // InstanceStatus defines the observed state of Instance.
 type InstanceStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        InstanceObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               InstanceObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true

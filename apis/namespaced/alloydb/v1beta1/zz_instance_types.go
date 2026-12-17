@@ -10,8 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
-	v2 "github.com/crossplane/crossplane-runtime/v2/apis/common/v2"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type AuthorizedExternalNetworksInitParameters struct {
@@ -65,6 +64,60 @@ type ClientConnectionConfigParameters struct {
 	SSLConfig *SSLConfigParameters `json:"sslConfig,omitempty" tf:"ssl_config,omitempty"`
 }
 
+type ConnectionPoolConfigInitParameters struct {
+
+	// Whether to enabled Managed Connection Pool.
+	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
+
+	// Flags for configuring managed connection pooling when it is enabled.
+	// These flags will only be set if connection_pool_config.enabled is
+	// true.
+	// Please see
+	// https://cloud.google.com/alloydb/docs/configure-managed-connection-pooling#configuration-options
+	// for a comprehensive list of flags that can be set. For example,
+	// "connection-pooling-pool-mode" would be "pool_mode".
+	// +mapType=granular
+	Flags map[string]*string `json:"flags,omitempty" tf:"flags,omitempty"`
+}
+
+type ConnectionPoolConfigObservation struct {
+
+	// Whether to enabled Managed Connection Pool.
+	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
+
+	// Flags for configuring managed connection pooling when it is enabled.
+	// These flags will only be set if connection_pool_config.enabled is
+	// true.
+	// Please see
+	// https://cloud.google.com/alloydb/docs/configure-managed-connection-pooling#configuration-options
+	// for a comprehensive list of flags that can be set. For example,
+	// "connection-pooling-pool-mode" would be "pool_mode".
+	// +mapType=granular
+	Flags map[string]*string `json:"flags,omitempty" tf:"flags,omitempty"`
+
+	// (Output)
+	// The number of running poolers per instance.
+	PoolerCount *float64 `json:"poolerCount,omitempty" tf:"pooler_count,omitempty"`
+}
+
+type ConnectionPoolConfigParameters struct {
+
+	// Whether to enabled Managed Connection Pool.
+	// +kubebuilder:validation:Optional
+	Enabled *bool `json:"enabled" tf:"enabled,omitempty"`
+
+	// Flags for configuring managed connection pooling when it is enabled.
+	// These flags will only be set if connection_pool_config.enabled is
+	// true.
+	// Please see
+	// https://cloud.google.com/alloydb/docs/configure-managed-connection-pooling#configuration-options
+	// for a comprehensive list of flags that can be set. For example,
+	// "connection-pooling-pool-mode" would be "pool_mode".
+	// +kubebuilder:validation:Optional
+	// +mapType=granular
+	Flags map[string]*string `json:"flags,omitempty" tf:"flags,omitempty"`
+}
+
 type InstanceInitParameters struct {
 
 	// 'Specifies whether an instance needs to spin up. Once the instance is
@@ -97,6 +150,10 @@ type InstanceInitParameters struct {
 	// Structure is documented below.
 	ClientConnectionConfig *ClientConnectionConfigInitParameters `json:"clientConnectionConfig,omitempty" tf:"client_connection_config,omitempty"`
 
+	// Configuration for Managed Connection Pool.
+	// Structure is documented below.
+	ConnectionPoolConfig *ConnectionPoolConfigInitParameters `json:"connectionPoolConfig,omitempty" tf:"connection_pool_config,omitempty"`
+
 	// Database flags. Set at instance level. * They are copied from primary instance on read instance creation. * Read instances can set new or override existing flags that are relevant for reads, e.g. for enabling columnar cache on a read instance. Flags set on read instance may or may not be present on primary.
 	// +mapType=granular
 	DatabaseFlags map[string]*string `json:"databaseFlags,omitempty" tf:"database_flags,omitempty"`
@@ -113,17 +170,17 @@ type InstanceInitParameters struct {
 	// Example: {instance_type = google_alloydb_cluster.<secondary_cluster_name>.
 	// Use deletion_policy = "FORCE" in the associated secondary cluster and delete the cluster forcefully to delete the secondary cluster as well its associated secondary instance.
 	// Possible values are: PRIMARY, READ_POOL, SECONDARY.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/alloydb/v1beta1.Cluster
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/alloydb/v1beta1.Cluster
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("cluster_type",false)
 	InstanceType *string `json:"instanceType,omitempty" tf:"instance_type,omitempty"`
 
 	// Reference to a Cluster in alloydb to populate instanceType.
 	// +kubebuilder:validation:Optional
-	InstanceTypeRef *v1.NamespacedReference `json:"instanceTypeRef,omitempty" tf:"-"`
+	InstanceTypeRef *v2.NamespacedReference `json:"instanceTypeRef,omitempty" tf:"-"`
 
 	// Selector for a Cluster in alloydb to populate instanceType.
 	// +kubebuilder:validation:Optional
-	InstanceTypeSelector *v1.NamespacedSelector `json:"instanceTypeSelector,omitempty" tf:"-"`
+	InstanceTypeSelector *v2.NamespacedSelector `json:"instanceTypeSelector,omitempty" tf:"-"`
 
 	// User-defined labels for the alloydb instance.
 	// Note: This field is non-authoritative, and will only manage the labels present in your configuration.
@@ -258,12 +315,20 @@ type InstanceObservation struct {
 	// 'projects/{project}/locations/{location}/clusters/{cluster_id}'
 	Cluster *string `json:"cluster,omitempty" tf:"cluster,omitempty"`
 
+	// Configuration for Managed Connection Pool.
+	// Structure is documented below.
+	ConnectionPoolConfig *ConnectionPoolConfigObservation `json:"connectionPoolConfig,omitempty" tf:"connection_pool_config,omitempty"`
+
 	// Time the Instance was created in UTC.
 	CreateTime *string `json:"createTime,omitempty" tf:"create_time,omitempty"`
 
 	// Database flags. Set at instance level. * They are copied from primary instance on read instance creation. * Read instances can set new or override existing flags that are relevant for reads, e.g. for enabling columnar cache on a read instance. Flags set on read instance may or may not be present on primary.
 	// +mapType=granular
 	DatabaseFlags map[string]*string `json:"databaseFlags,omitempty" tf:"database_flags,omitempty"`
+
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
 
 	// User-settable and human-readable display name for the Instance.
 	DisplayName *string `json:"displayName,omitempty" tf:"display_name,omitempty"`
@@ -386,18 +451,23 @@ type InstanceParameters struct {
 
 	// Identifies the alloydb cluster. Must be in the format
 	// 'projects/{project}/locations/{location}/clusters/{cluster_id}'
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/alloydb/v1beta1.Cluster
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/alloydb/v1beta1.Cluster
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",true)
 	// +kubebuilder:validation:Optional
 	Cluster *string `json:"cluster,omitempty" tf:"cluster,omitempty"`
 
 	// Reference to a Cluster in alloydb to populate cluster.
 	// +kubebuilder:validation:Optional
-	ClusterRef *v1.NamespacedReference `json:"clusterRef,omitempty" tf:"-"`
+	ClusterRef *v2.NamespacedReference `json:"clusterRef,omitempty" tf:"-"`
 
 	// Selector for a Cluster in alloydb to populate cluster.
 	// +kubebuilder:validation:Optional
-	ClusterSelector *v1.NamespacedSelector `json:"clusterSelector,omitempty" tf:"-"`
+	ClusterSelector *v2.NamespacedSelector `json:"clusterSelector,omitempty" tf:"-"`
+
+	// Configuration for Managed Connection Pool.
+	// Structure is documented below.
+	// +kubebuilder:validation:Optional
+	ConnectionPoolConfig *ConnectionPoolConfigParameters `json:"connectionPoolConfig,omitempty" tf:"connection_pool_config,omitempty"`
 
 	// Database flags. Set at instance level. * They are copied from primary instance on read instance creation. * Read instances can set new or override existing flags that are relevant for reads, e.g. for enabling columnar cache on a read instance. Flags set on read instance may or may not be present on primary.
 	// +kubebuilder:validation:Optional
@@ -418,18 +488,18 @@ type InstanceParameters struct {
 	// Example: {instance_type = google_alloydb_cluster.<secondary_cluster_name>.
 	// Use deletion_policy = "FORCE" in the associated secondary cluster and delete the cluster forcefully to delete the secondary cluster as well its associated secondary instance.
 	// Possible values are: PRIMARY, READ_POOL, SECONDARY.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/alloydb/v1beta1.Cluster
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/alloydb/v1beta1.Cluster
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("cluster_type",false)
 	// +kubebuilder:validation:Optional
 	InstanceType *string `json:"instanceType,omitempty" tf:"instance_type,omitempty"`
 
 	// Reference to a Cluster in alloydb to populate instanceType.
 	// +kubebuilder:validation:Optional
-	InstanceTypeRef *v1.NamespacedReference `json:"instanceTypeRef,omitempty" tf:"-"`
+	InstanceTypeRef *v2.NamespacedReference `json:"instanceTypeRef,omitempty" tf:"-"`
 
 	// Selector for a Cluster in alloydb to populate instanceType.
 	// +kubebuilder:validation:Optional
-	InstanceTypeSelector *v1.NamespacedSelector `json:"instanceTypeSelector,omitempty" tf:"-"`
+	InstanceTypeSelector *v2.NamespacedSelector `json:"instanceTypeSelector,omitempty" tf:"-"`
 
 	// User-defined labels for the alloydb instance.
 	// Note: This field is non-authoritative, and will only manage the labels present in your configuration.
@@ -754,8 +824,8 @@ type InstanceSpec struct {
 
 // InstanceStatus defines the observed state of Instance.
 type InstanceStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        InstanceObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               InstanceObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true

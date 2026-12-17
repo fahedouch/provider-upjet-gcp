@@ -9,7 +9,7 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	connection "github.com/upbound/provider-gcp/v2/internal/controller/cluster/servicenetworking/connection"
+	connection "github.com/upbound/provider-gcp/v3/internal/controller/cluster/servicenetworking/connection"
 )
 
 // Setup_servicenetworking creates all controllers with the supplied logger and adds them to
@@ -32,6 +32,18 @@ func SetupGated_servicenetworking(mgr ctrl.Manager, o controller.Options) error 
 		connection.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_servicenetworking registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_servicenetworking(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		connection.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

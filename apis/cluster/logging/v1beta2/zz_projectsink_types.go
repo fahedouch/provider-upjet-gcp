@@ -10,7 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type ProjectSinkBigqueryOptionsInitParameters struct {
@@ -102,17 +102,17 @@ type ProjectSinkInitParameters struct {
 	// the log entries. The format must be serviceAccount:some@email. This field can only be specified if you are
 	// routing logs to a destination outside this sink's project. If not specified, a Logging service account
 	// will automatically be generated.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/cloudplatform/v1beta1.ServiceAccount
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/cloudplatform/v1beta1.ServiceAccount
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("email",true)
 	CustomWriterIdentity *string `json:"customWriterIdentity,omitempty" tf:"custom_writer_identity,omitempty"`
 
 	// Reference to a ServiceAccount in cloudplatform to populate customWriterIdentity.
 	// +kubebuilder:validation:Optional
-	CustomWriterIdentityRef *v1.Reference `json:"customWriterIdentityRef,omitempty" tf:"-"`
+	CustomWriterIdentityRef *v2.Reference `json:"customWriterIdentityRef,omitempty" tf:"-"`
 
 	// Selector for a ServiceAccount in cloudplatform to populate customWriterIdentity.
 	// +kubebuilder:validation:Optional
-	CustomWriterIdentitySelector *v1.Selector `json:"customWriterIdentitySelector,omitempty" tf:"-"`
+	CustomWriterIdentitySelector *v2.Selector `json:"customWriterIdentitySelector,omitempty" tf:"-"`
 
 	// A description of this sink. The maximum length of the description is 8000 characters.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
@@ -135,9 +135,12 @@ type ProjectSinkInitParameters struct {
 	// used.
 	Project *string `json:"project,omitempty" tf:"project,omitempty"`
 
-	// Whether or not to create a unique identity associated with this sink. If false, then the writer_identity used is serviceAccount:cloud-logs@system.gserviceaccount.com. If true (the default),
-	// then a unique service account is created and used for this sink. If you wish to publish logs across projects or utilize
-	// bigquery_options, you must set unique_writer_identity to true.
+	// Whether to use a service agent as the writer_identity for this sink. If false,
+	// writer_identity is serviceAccount:cloud-logs@system.gserviceaccount.com and the sink's destination must be in the
+	// same project as the sink. If true (the default), writer_identity is a service agent shared by sinks with the same
+	// parent. You must set unique_writer_identity to true to publish logs across projects or use bigquery_options.
+	// See the projects.sinks.create API documentation
+	// for more information.
 	UniqueWriterIdentity *bool `json:"uniqueWriterIdentity,omitempty" tf:"unique_writer_identity,omitempty"`
 }
 
@@ -151,6 +154,10 @@ type ProjectSinkObservation struct {
 	// routing logs to a destination outside this sink's project. If not specified, a Logging service account
 	// will automatically be generated.
 	CustomWriterIdentity *string `json:"customWriterIdentity,omitempty" tf:"custom_writer_identity,omitempty"`
+
+	// Defaults to "DELETE".
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
 
 	// A description of this sink. The maximum length of the description is 8000 characters.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
@@ -176,9 +183,12 @@ type ProjectSinkObservation struct {
 	// used.
 	Project *string `json:"project,omitempty" tf:"project,omitempty"`
 
-	// Whether or not to create a unique identity associated with this sink. If false, then the writer_identity used is serviceAccount:cloud-logs@system.gserviceaccount.com. If true (the default),
-	// then a unique service account is created and used for this sink. If you wish to publish logs across projects or utilize
-	// bigquery_options, you must set unique_writer_identity to true.
+	// Whether to use a service agent as the writer_identity for this sink. If false,
+	// writer_identity is serviceAccount:cloud-logs@system.gserviceaccount.com and the sink's destination must be in the
+	// same project as the sink. If true (the default), writer_identity is a service agent shared by sinks with the same
+	// parent. You must set unique_writer_identity to true to publish logs across projects or use bigquery_options.
+	// See the projects.sinks.create API documentation
+	// for more information.
 	UniqueWriterIdentity *bool `json:"uniqueWriterIdentity,omitempty" tf:"unique_writer_identity,omitempty"`
 
 	// The identity associated with this sink. This identity must be granted write access to the
@@ -196,18 +206,18 @@ type ProjectSinkParameters struct {
 	// the log entries. The format must be serviceAccount:some@email. This field can only be specified if you are
 	// routing logs to a destination outside this sink's project. If not specified, a Logging service account
 	// will automatically be generated.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/cloudplatform/v1beta1.ServiceAccount
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/cloudplatform/v1beta1.ServiceAccount
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("email",true)
 	// +kubebuilder:validation:Optional
 	CustomWriterIdentity *string `json:"customWriterIdentity,omitempty" tf:"custom_writer_identity,omitempty"`
 
 	// Reference to a ServiceAccount in cloudplatform to populate customWriterIdentity.
 	// +kubebuilder:validation:Optional
-	CustomWriterIdentityRef *v1.Reference `json:"customWriterIdentityRef,omitempty" tf:"-"`
+	CustomWriterIdentityRef *v2.Reference `json:"customWriterIdentityRef,omitempty" tf:"-"`
 
 	// Selector for a ServiceAccount in cloudplatform to populate customWriterIdentity.
 	// +kubebuilder:validation:Optional
-	CustomWriterIdentitySelector *v1.Selector `json:"customWriterIdentitySelector,omitempty" tf:"-"`
+	CustomWriterIdentitySelector *v2.Selector `json:"customWriterIdentitySelector,omitempty" tf:"-"`
 
 	// A description of this sink. The maximum length of the description is 8000 characters.
 	// +kubebuilder:validation:Optional
@@ -236,17 +246,20 @@ type ProjectSinkParameters struct {
 	// +kubebuilder:validation:Optional
 	Project *string `json:"project,omitempty" tf:"project,omitempty"`
 
-	// Whether or not to create a unique identity associated with this sink. If false, then the writer_identity used is serviceAccount:cloud-logs@system.gserviceaccount.com. If true (the default),
-	// then a unique service account is created and used for this sink. If you wish to publish logs across projects or utilize
-	// bigquery_options, you must set unique_writer_identity to true.
+	// Whether to use a service agent as the writer_identity for this sink. If false,
+	// writer_identity is serviceAccount:cloud-logs@system.gserviceaccount.com and the sink's destination must be in the
+	// same project as the sink. If true (the default), writer_identity is a service agent shared by sinks with the same
+	// parent. You must set unique_writer_identity to true to publish logs across projects or use bigquery_options.
+	// See the projects.sinks.create API documentation
+	// for more information.
 	// +kubebuilder:validation:Optional
 	UniqueWriterIdentity *bool `json:"uniqueWriterIdentity,omitempty" tf:"unique_writer_identity,omitempty"`
 }
 
 // ProjectSinkSpec defines the desired state of ProjectSink
 type ProjectSinkSpec struct {
-	v1.ResourceSpec `json:",inline"`
-	ForProvider     ProjectSinkParameters `json:"forProvider"`
+	v2.ClusterManagedResourceSpec `json:",inline"`
+	ForProvider                   ProjectSinkParameters `json:"forProvider"`
 	// THIS IS A BETA FIELD. It will be honored
 	// unless the Management Policies feature flag is disabled.
 	// InitProvider holds the same fields as ForProvider, with the exception
@@ -262,12 +275,13 @@ type ProjectSinkSpec struct {
 
 // ProjectSinkStatus defines the observed state of ProjectSink.
 type ProjectSinkStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        ProjectSinkObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               ProjectSinkObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +kubebuilder:storageversion
 
 // ProjectSink is the Schema for the ProjectSinks API. Manages a project-level logging sink.
 // +kubebuilder:printcolumn:name="SYNCED",type="string",JSONPath=".status.conditions[?(@.type=='Synced')].status"

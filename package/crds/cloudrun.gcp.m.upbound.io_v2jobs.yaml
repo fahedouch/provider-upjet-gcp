@@ -3,7 +3,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.18.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   name: v2jobs.cloudrun.gcp.m.upbound.io
 spec:
   group: cloudrun.gcp.m.upbound.io
@@ -107,7 +107,7 @@ spec:
                       type: string
                     description: |-
                       Unstructured key value map that can be used to organize and categorize objects. User-provided labels are shared with Google's billing system, so they can be used to filter, or break down billing charges by team, component,
-                      environment, state, etc. For more information, visit https://cloud.google.com/resource-manager/docs/creating-managing-labels or https://cloud.google.com/run/docs/configuring/labels.
+                      environment, state, etc. For more information, visit https://docs.cloud.google.com/resource-manager/docs/creating-managing-labels or https://cloud.google.com/run/docs/configuring/labels.
                       Cloud Run API v2 does not support labels with run.googleapis.com, cloud.googleapis.com, serving.knative.dev, or autoscaling.knative.dev namespaces, and they will be rejected.
                       All system labels in v1 now have a corresponding field in v2 Job.
                       Note: This field is non-authoritative, and will only manage the labels present in your configuration.
@@ -129,6 +129,25 @@ spec:
                       The ID of the project in which the resource belongs.
                       If it is not provided, the provider project is used.
                     type: string
+                  runExecutionToken:
+                    description: |-
+                      A unique string used as a suffix creating a new execution upon job create or update. The Job will become ready when the execution is successfully completed.
+                      The sum of job name and token length must be fewer than 63 characters.
+                    type: string
+                  startExecutionToken:
+                    description: |-
+                      A unique string used as a suffix creating a new execution upon job create or update. The Job will become ready when the execution is successfully started.
+                      The sum of job name and token length must be fewer than 63 characters.
+                    type: string
+                  tags:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      A map of resource manager tags.
+                      Resource manager tag keys and values have the same definition as resource manager tags.
+                      Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/{tag_value_id}.
+                    type: object
+                    x-kubernetes-map-type: granular
                   template:
                     description: |-
                       The template used to create executions for this Job.
@@ -149,7 +168,7 @@ spec:
                           type: string
                         description: |-
                           Unstructured key value map that can be used to organize and categorize objects. User-provided labels are shared with Google's billing system, so they can be used to filter,
-                          or break down billing charges by team, component, environment, state, etc. For more information, visit https://cloud.google.com/resource-manager/docs/creating-managing-labels or
+                          or break down billing charges by team, component, environment, state, etc. For more information, visit https://docs.cloud.google.com/resource-manager/docs/creating-managing-labels or
                           https://cloud.google.com/run/docs/configuring/labels.
                           Cloud Run API v2 does not support labels with run.googleapis.com, cloud.googleapis.com, serving.knative.dev, or autoscaling.knative.dev namespaces, and they will be rejected.
                           All system labels in v1 now have a corresponding field in v2 ExecutionTemplate.
@@ -369,10 +388,12 @@ spec:
                                         are supported. Use key cpu for CPU limit,
                                         memory for memory limit, nvidia.com/gpu for
                                         gpu limit. Note: The only supported values
-                                        for CPU are ''1'', ''2'', ''4'', and ''8''.
-                                        Setting 4 CPU requires at least 2Gi of memory.
-                                        The values of the map is string form of the
-                                        ''quantity'' k8s type: https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apimachinery/pkg/api/resource/quantity.go'
+                                        for CPU are ''1'', ''2'', ''4'', ''6'', and
+                                        ''8''. Setting 4 CPU requires at least 2Gi
+                                        of memory, setting 6 or more CPU requires
+                                        at least 4Gi of memory. The values of the
+                                        map is string form of the ''quantity'' k8s
+                                        type: https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apimachinery/pkg/api/resource/quantity.go'
                                       type: object
                                       x-kubernetes-map-type: granular
                                   type: object
@@ -481,6 +502,10 @@ spec:
                                         type: string
                                       name:
                                         description: Volume's name.
+                                        type: string
+                                      subPath:
+                                        description: Path within the volume from which
+                                          the container's volume should be mounted.
                                         type: string
                                     type: object
                                   type: array
@@ -651,7 +676,7 @@ spec:
                                       description: |-
                                         The different types of medium supported for EmptyDir.
                                         Default value is MEMORY.
-                                        Possible values are: MEMORY.
+                                        Possible values are: MEMORY, DISK.
                                       type: string
                                     sizeLimit:
                                       description: 'Limit on the storage usable by
@@ -676,6 +701,13 @@ spec:
                                         to back the volume. The resource service account
                                         must have permission to access the bucket.
                                       type: string
+                                    mountOptions:
+                                      description: |-
+                                        A list of flags to pass to the gcsfuse command for configuring this volume.
+                                        Flags should be passed without leading dashes.
+                                      items:
+                                        type: string
+                                      type: array
                                     readOnly:
                                       description: If true, mount this volume as read-only
                                         in all mounts.
@@ -862,8 +894,10 @@ spec:
                                         subnetwork with the same name with the network will be used.
                                       type: string
                                     tags:
-                                      description: Network tags applied to this Cloud
-                                        Run job.
+                                      description: |-
+                                        A map of resource manager tags.
+                                        Resource manager tag keys and values have the same definition as resource manager tags.
+                                        Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/{tag_value_id}.
                                       items:
                                         type: string
                                       type: array
@@ -936,7 +970,7 @@ spec:
                       type: string
                     description: |-
                       Unstructured key value map that can be used to organize and categorize objects. User-provided labels are shared with Google's billing system, so they can be used to filter, or break down billing charges by team, component,
-                      environment, state, etc. For more information, visit https://cloud.google.com/resource-manager/docs/creating-managing-labels or https://cloud.google.com/run/docs/configuring/labels.
+                      environment, state, etc. For more information, visit https://docs.cloud.google.com/resource-manager/docs/creating-managing-labels or https://cloud.google.com/run/docs/configuring/labels.
                       Cloud Run API v2 does not support labels with run.googleapis.com, cloud.googleapis.com, serving.knative.dev, or autoscaling.knative.dev namespaces, and they will be rejected.
                       All system labels in v1 now have a corresponding field in v2 Job.
                       Note: This field is non-authoritative, and will only manage the labels present in your configuration.
@@ -955,6 +989,25 @@ spec:
                       The ID of the project in which the resource belongs.
                       If it is not provided, the provider project is used.
                     type: string
+                  runExecutionToken:
+                    description: |-
+                      A unique string used as a suffix creating a new execution upon job create or update. The Job will become ready when the execution is successfully completed.
+                      The sum of job name and token length must be fewer than 63 characters.
+                    type: string
+                  startExecutionToken:
+                    description: |-
+                      A unique string used as a suffix creating a new execution upon job create or update. The Job will become ready when the execution is successfully started.
+                      The sum of job name and token length must be fewer than 63 characters.
+                    type: string
+                  tags:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      A map of resource manager tags.
+                      Resource manager tag keys and values have the same definition as resource manager tags.
+                      Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/{tag_value_id}.
+                    type: object
+                    x-kubernetes-map-type: granular
                   template:
                     description: |-
                       The template used to create executions for this Job.
@@ -975,7 +1028,7 @@ spec:
                           type: string
                         description: |-
                           Unstructured key value map that can be used to organize and categorize objects. User-provided labels are shared with Google's billing system, so they can be used to filter,
-                          or break down billing charges by team, component, environment, state, etc. For more information, visit https://cloud.google.com/resource-manager/docs/creating-managing-labels or
+                          or break down billing charges by team, component, environment, state, etc. For more information, visit https://docs.cloud.google.com/resource-manager/docs/creating-managing-labels or
                           https://cloud.google.com/run/docs/configuring/labels.
                           Cloud Run API v2 does not support labels with run.googleapis.com, cloud.googleapis.com, serving.knative.dev, or autoscaling.knative.dev namespaces, and they will be rejected.
                           All system labels in v1 now have a corresponding field in v2 ExecutionTemplate.
@@ -1195,10 +1248,12 @@ spec:
                                         are supported. Use key cpu for CPU limit,
                                         memory for memory limit, nvidia.com/gpu for
                                         gpu limit. Note: The only supported values
-                                        for CPU are ''1'', ''2'', ''4'', and ''8''.
-                                        Setting 4 CPU requires at least 2Gi of memory.
-                                        The values of the map is string form of the
-                                        ''quantity'' k8s type: https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apimachinery/pkg/api/resource/quantity.go'
+                                        for CPU are ''1'', ''2'', ''4'', ''6'', and
+                                        ''8''. Setting 4 CPU requires at least 2Gi
+                                        of memory, setting 6 or more CPU requires
+                                        at least 4Gi of memory. The values of the
+                                        map is string form of the ''quantity'' k8s
+                                        type: https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apimachinery/pkg/api/resource/quantity.go'
                                       type: object
                                       x-kubernetes-map-type: granular
                                   type: object
@@ -1307,6 +1362,10 @@ spec:
                                         type: string
                                       name:
                                         description: Volume's name.
+                                        type: string
+                                      subPath:
+                                        description: Path within the volume from which
+                                          the container's volume should be mounted.
                                         type: string
                                     type: object
                                   type: array
@@ -1477,7 +1536,7 @@ spec:
                                       description: |-
                                         The different types of medium supported for EmptyDir.
                                         Default value is MEMORY.
-                                        Possible values are: MEMORY.
+                                        Possible values are: MEMORY, DISK.
                                       type: string
                                     sizeLimit:
                                       description: 'Limit on the storage usable by
@@ -1502,6 +1561,13 @@ spec:
                                         to back the volume. The resource service account
                                         must have permission to access the bucket.
                                       type: string
+                                    mountOptions:
+                                      description: |-
+                                        A list of flags to pass to the gcsfuse command for configuring this volume.
+                                        Flags should be passed without leading dashes.
+                                      items:
+                                        type: string
+                                      type: array
                                     readOnly:
                                       description: If true, mount this volume as read-only
                                         in all mounts.
@@ -1688,8 +1754,10 @@ spec:
                                         subnetwork with the same name with the network will be used.
                                       type: string
                                     tags:
-                                      description: Network tags applied to this Cloud
-                                        Run job.
+                                      description: |-
+                                        A map of resource manager tags.
+                                        Resource manager tag keys and values have the same definition as resource manager tags.
+                                        Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/{tag_value_id}.
                                       items:
                                         type: string
                                       type: array
@@ -1863,6 +1931,11 @@ spec:
                   deleteTime:
                     description: The deletion time.
                     type: string
+                  deletionPolicy:
+                    description: |-
+                      Defaults to DELETE.
+                      When set to "DELETE", deleting the resource is allowed.
+                    type: string
                   deletionProtection:
                     description: |-
                       Defaults to true.
@@ -1902,7 +1975,7 @@ spec:
                       type: string
                     description: |-
                       Unstructured key value map that can be used to organize and categorize objects. User-provided labels are shared with Google's billing system, so they can be used to filter, or break down billing charges by team, component,
-                      environment, state, etc. For more information, visit https://cloud.google.com/resource-manager/docs/creating-managing-labels or https://cloud.google.com/run/docs/configuring/labels.
+                      environment, state, etc. For more information, visit https://docs.cloud.google.com/resource-manager/docs/creating-managing-labels or https://cloud.google.com/run/docs/configuring/labels.
                       Cloud Run API v2 does not support labels with run.googleapis.com, cloud.googleapis.com, serving.knative.dev, or autoscaling.knative.dev namespaces, and they will be rejected.
                       All system labels in v1 now have a corresponding field in v2 Job.
                       Note: This field is non-authoritative, and will only manage the labels present in your configuration.
@@ -1964,6 +2037,25 @@ spec:
                       If reconciliation succeeded, the following fields will match: observedGeneration and generation, latest_succeeded_execution and latestCreatedExecution.
                       If reconciliation failed, observedGeneration and latest_succeeded_execution will have the state of the last succeeded execution or empty for newly created Job. Additional information on the failure can be found in terminalCondition and conditions
                     type: boolean
+                  runExecutionToken:
+                    description: |-
+                      A unique string used as a suffix creating a new execution upon job create or update. The Job will become ready when the execution is successfully completed.
+                      The sum of job name and token length must be fewer than 63 characters.
+                    type: string
+                  startExecutionToken:
+                    description: |-
+                      A unique string used as a suffix creating a new execution upon job create or update. The Job will become ready when the execution is successfully started.
+                      The sum of job name and token length must be fewer than 63 characters.
+                    type: string
+                  tags:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      A map of resource manager tags.
+                      Resource manager tag keys and values have the same definition as resource manager tags.
+                      Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/{tag_value_id}.
+                    type: object
+                    x-kubernetes-map-type: granular
                   template:
                     description: |-
                       The template used to create executions for this Job.
@@ -1984,7 +2076,7 @@ spec:
                           type: string
                         description: |-
                           Unstructured key value map that can be used to organize and categorize objects. User-provided labels are shared with Google's billing system, so they can be used to filter,
-                          or break down billing charges by team, component, environment, state, etc. For more information, visit https://cloud.google.com/resource-manager/docs/creating-managing-labels or
+                          or break down billing charges by team, component, environment, state, etc. For more information, visit https://docs.cloud.google.com/resource-manager/docs/creating-managing-labels or
                           https://cloud.google.com/run/docs/configuring/labels.
                           Cloud Run API v2 does not support labels with run.googleapis.com, cloud.googleapis.com, serving.knative.dev, or autoscaling.knative.dev namespaces, and they will be rejected.
                           All system labels in v1 now have a corresponding field in v2 ExecutionTemplate.
@@ -2118,10 +2210,12 @@ spec:
                                         are supported. Use key cpu for CPU limit,
                                         memory for memory limit, nvidia.com/gpu for
                                         gpu limit. Note: The only supported values
-                                        for CPU are ''1'', ''2'', ''4'', and ''8''.
-                                        Setting 4 CPU requires at least 2Gi of memory.
-                                        The values of the map is string form of the
-                                        ''quantity'' k8s type: https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apimachinery/pkg/api/resource/quantity.go'
+                                        for CPU are ''1'', ''2'', ''4'', ''6'', and
+                                        ''8''. Setting 4 CPU requires at least 2Gi
+                                        of memory, setting 6 or more CPU requires
+                                        at least 4Gi of memory. The values of the
+                                        map is string form of the ''quantity'' k8s
+                                        type: https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apimachinery/pkg/api/resource/quantity.go'
                                       type: object
                                       x-kubernetes-map-type: granular
                                   type: object
@@ -2231,6 +2325,10 @@ spec:
                                       name:
                                         description: Volume's name.
                                         type: string
+                                      subPath:
+                                        description: Path within the volume from which
+                                          the container's volume should be mounted.
+                                        type: string
                                     type: object
                                   type: array
                                 workingDir:
@@ -2313,7 +2411,7 @@ spec:
                                       description: |-
                                         The different types of medium supported for EmptyDir.
                                         Default value is MEMORY.
-                                        Possible values are: MEMORY.
+                                        Possible values are: MEMORY, DISK.
                                       type: string
                                     sizeLimit:
                                       description: 'Limit on the storage usable by
@@ -2338,6 +2436,13 @@ spec:
                                         to back the volume. The resource service account
                                         must have permission to access the bucket.
                                       type: string
+                                    mountOptions:
+                                      description: |-
+                                        A list of flags to pass to the gcsfuse command for configuring this volume.
+                                        Flags should be passed without leading dashes.
+                                      items:
+                                        type: string
+                                      type: array
                                     readOnly:
                                       description: If true, mount this volume as read-only
                                         in all mounts.
@@ -2441,8 +2546,10 @@ spec:
                                         subnetwork with the same name with the network will be used.
                                       type: string
                                     tags:
-                                      description: Network tags applied to this Cloud
-                                        Run job.
+                                      description: |-
+                                        A map of resource manager tags.
+                                        Resource manager tag keys and values have the same definition as resource manager tags.
+                                        Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/{tag_value_id}.
                                       items:
                                         type: string
                                       type: array
@@ -2563,6 +2670,13 @@ spec:
                 x-kubernetes-list-map-keys:
                 - type
                 x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
               observedGeneration:
                 description: |-
                   ObservedGeneration is the latest metadata.generation

@@ -40,7 +40,7 @@ func Configure(p *config.Provider) {
 		r.References["service"] = config.Reference{
 			TerraformName: "google_cloud_run_service",
 		}
-		config.MarkAsRequired(r.TerraformResource, "location")
+		r.MarkAsRequired("location")
 	})
 	p.AddResourceConfigurator("google_cloud_run_service_iam_binding", func(r *config.Resource) {
 		r.References["project"] = config.Reference{
@@ -49,7 +49,7 @@ func Configure(p *config.Provider) {
 		r.References["service"] = config.Reference{
 			TerraformName: "google_cloud_run_service",
 		}
-		config.MarkAsRequired(r.TerraformResource, "location")
+		r.MarkAsRequired("location")
 	})
 	p.AddResourceConfigurator("google_cloud_run_service_iam_member", func(r *config.Resource) {
 		r.References["project"] = config.Reference{
@@ -58,7 +58,7 @@ func Configure(p *config.Provider) {
 		r.References["service"] = config.Reference{
 			TerraformName: "google_cloud_run_service",
 		}
-		config.MarkAsRequired(r.TerraformResource, "location")
+		r.MarkAsRequired("location")
 	})
 	p.AddResourceConfigurator("google_cloud_run_v2_job", func(r *config.Resource) {
 		// This prevents an import cycle not allowed error
@@ -79,5 +79,32 @@ func Configure(p *config.Provider) {
 	p.AddResourceConfigurator("google_cloud_run_v2_service", func(r *config.Resource) {
 		// This prevents an import cycle not allowed error
 		delete(r.References, "template.vpc_access.connector")
+	})
+	p.AddResourceConfigurator("google_cloud_run_v2_job_iam_policy", func(r *config.Resource) {
+		r.References["project"] = config.Reference{
+			TerraformName: "google_project",
+		}
+		r.References["name"] = config.Reference{
+			TerraformName: "google_cloud_run_v2_job",
+		}
+		r.MarkAsRequired("location")
+	})
+	p.AddResourceConfigurator("google_cloud_run_v2_job_iam_binding", func(r *config.Resource) {
+		r.References["project"] = config.Reference{
+			TerraformName: "google_project",
+		}
+		r.References["name"] = config.Reference{
+			TerraformName: "google_cloud_run_v2_job",
+		}
+		r.MarkAsRequired("location")
+	})
+	p.AddResourceConfigurator("google_cloud_run_v2_job_iam_member", func(r *config.Resource) {
+		r.References["project"] = config.Reference{
+			TerraformName: "google_project",
+		}
+		r.References["name"] = config.Reference{
+			TerraformName: "google_cloud_run_v2_job",
+		}
+		r.MarkAsRequired("location")
 	})
 }

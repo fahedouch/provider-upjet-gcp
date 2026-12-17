@@ -9,12 +9,12 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	managedzone "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dns/managedzone"
-	managedzoneiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dns/managedzoneiammember"
-	policy "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dns/policy"
-	recordset "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dns/recordset"
-	responsepolicy "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dns/responsepolicy"
-	responsepolicyrule "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dns/responsepolicyrule"
+	managedzone "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dns/managedzone"
+	managedzoneiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dns/managedzoneiammember"
+	policy "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dns/policy"
+	recordset "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dns/recordset"
+	responsepolicy "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dns/responsepolicy"
+	responsepolicyrule "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dns/responsepolicyrule"
 )
 
 // Setup_dns creates all controllers with the supplied logger and adds them to
@@ -47,6 +47,23 @@ func SetupGated_dns(mgr ctrl.Manager, o controller.Options) error {
 		responsepolicyrule.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_dns registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_dns(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		managedzone.SetupWebhookWithManager,
+		managedzoneiammember.SetupWebhookWithManager,
+		policy.SetupWebhookWithManager,
+		recordset.SetupWebhookWithManager,
+		responsepolicy.SetupWebhookWithManager,
+		responsepolicyrule.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

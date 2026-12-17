@@ -9,7 +9,7 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	model "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/mlengine/model"
+	model "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/mlengine/model"
 )
 
 // Setup_mlengine creates all controllers with the supplied logger and adds them to
@@ -32,6 +32,18 @@ func SetupGated_mlengine(mgr ctrl.Manager, o controller.Options) error {
 		model.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_mlengine registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_mlengine(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		model.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

@@ -9,21 +9,21 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	addonsconfig "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/addonsconfig"
-	endpointattachment "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/endpointattachment"
-	envgroup "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/envgroup"
-	envgroupattachment "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/envgroupattachment"
-	environment "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/environment"
-	environmentiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/environmentiammember"
-	envkeystore "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/envkeystore"
-	envreferences "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/envreferences"
-	instance "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/instance"
-	instanceattachment "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/instanceattachment"
-	keystoresaliaseskeycertfile "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/keystoresaliaseskeycertfile"
-	nataddress "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/nataddress"
-	organization "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/organization"
-	syncauthorization "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/syncauthorization"
-	targetserver "github.com/upbound/provider-gcp/v2/internal/controller/cluster/apigee/targetserver"
+	addonsconfig "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/addonsconfig"
+	endpointattachment "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/endpointattachment"
+	envgroup "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/envgroup"
+	envgroupattachment "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/envgroupattachment"
+	environment "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/environment"
+	environmentiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/environmentiammember"
+	envkeystore "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/envkeystore"
+	envreferences "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/envreferences"
+	instance "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/instance"
+	instanceattachment "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/instanceattachment"
+	keystoresaliaseskeycertfile "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/keystoresaliaseskeycertfile"
+	nataddress "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/nataddress"
+	organization "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/organization"
+	syncauthorization "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/syncauthorization"
+	targetserver "github.com/upbound/provider-gcp/v3/internal/controller/cluster/apigee/targetserver"
 )
 
 // Setup_apigee creates all controllers with the supplied logger and adds them to
@@ -74,6 +74,32 @@ func SetupGated_apigee(mgr ctrl.Manager, o controller.Options) error {
 		targetserver.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_apigee registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_apigee(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		addonsconfig.SetupWebhookWithManager,
+		endpointattachment.SetupWebhookWithManager,
+		envgroup.SetupWebhookWithManager,
+		envgroupattachment.SetupWebhookWithManager,
+		environment.SetupWebhookWithManager,
+		environmentiammember.SetupWebhookWithManager,
+		envkeystore.SetupWebhookWithManager,
+		envreferences.SetupWebhookWithManager,
+		instance.SetupWebhookWithManager,
+		instanceattachment.SetupWebhookWithManager,
+		keystoresaliaseskeycertfile.SetupWebhookWithManager,
+		nataddress.SetupWebhookWithManager,
+		organization.SetupWebhookWithManager,
+		syncauthorization.SetupWebhookWithManager,
+		targetserver.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

@@ -83,7 +83,9 @@ var groupMap = map[string]GroupKindCalculator{
 	"google_game_services.+":                ReplaceGroupWords("", 2),
 	"google_gke_hub.+":                      ReplaceGroupWords("", 2),
 	"google_identity_platform.+":            ReplaceGroupWords("", 2),
+	"google_managed_kafka.+":                ReplaceGroupWords("", 2),
 	"google_ml_engine.+":                    ReplaceGroupWords("", 2),
+	"google_model_armor.+":                  ReplaceGroupWords("", 2),
 	"google_network_management.+":           ReplaceGroupWords("", 2),
 	"google_network_services.+":             ReplaceGroupWords("", 2),
 	"google_network_connectivity.+":         ReplaceGroupWords("", 2),
@@ -116,6 +118,11 @@ var groupMap = map[string]GroupKindCalculator{
 	"google_essential_contacts_contact$": ReplaceGroupWords("", 2),
 
 	"google_cloud_quotas.+$": ReplaceGroupWords("", 2),
+
+	"google_backup_dr.+": ReplaceGroupWords("", 2),
+
+	// Vertex AI Vector Search 2.0: google_vector_search_collection -> (vectorsearch, Collection).
+	"google_vector_search_.*$": ReplaceGroupWords("vectorsearch", 2),
 }
 
 // ReplaceGroupWords uses given group as the group of the resource and removes
@@ -143,5 +150,50 @@ func descriptionOverrides() tjconfig.ResourceOption {
 		tjconfig.ManipulateEveryField(r.TerraformResource, func(sch *schema.Schema) {
 			sch.Description = ""
 		})
+	}
+}
+
+// resourcesWithPreexistingDeletionPolicy is the set of TF resource names that
+// had a top-level deletion_policy field before the v7.33.0 provider bump.
+// These must be kept to avoid breaking existing CRD APIs.
+var resourcesWithPreexistingDeletionPolicy = map[string]struct{}{
+	"google_alloydb_cluster":                        {},
+	"google_bigtable_gc_policy":                     {},
+	"google_billing_subaccount":                     {},
+	"google_chronicle_data_table":                   {},
+	"google_chronicle_rule":                         {},
+	"google_compute_shared_vpc_service_project":     {},
+	"google_container_attached_cluster":             {},
+	"google_datastream_private_connection":          {},
+	"google_firebase_data_connect_service":          {},
+	"google_firestore_database":                     {},
+	"google_firestore_index":                        {},
+	"google_looker_instance":                        {},
+	"google_netapp_volume":                          {},
+	"google_project":                                {},
+	"google_secret_manager_regional_secret_version": {},
+	"google_secret_manager_secret_version":          {},
+	"google_secure_source_manager_instance":         {},
+	"google_secure_source_manager_repository":       {},
+	"google_service_networking_connection":          {},
+	"google_sql_database":                           {},
+	"google_sql_provision_script":                   {},
+	"google_sql_user":                               {},
+	"google_storage_bucket_object":                  {},
+	"google_vertex_ai_reasoning_engine":             {},
+}
+
+// deletionPolicyOverride move to status the deletion_policy field for
+// resources that gained it in the v7.33.0 provider bump. Resources that
+// already exposed this field before the bump are preserved to avoid breaking
+// existing CRD APIs.
+// Directly removing from the schema causes some runtime issues. So this way
+// was preferred.
+func deletionPolicyOverride() tjconfig.ResourceOption {
+	return func(r *tjconfig.Resource) {
+		if _, keep := resourcesWithPreexistingDeletionPolicy[r.Name]; keep {
+			return
+		}
+		tjconfig.MoveToStatus(r.TerraformResource, "deletion_policy")
 	}
 }

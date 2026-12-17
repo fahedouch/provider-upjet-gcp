@@ -9,16 +9,16 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	appprofile "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/bigtable/appprofile"
-	garbagecollectionpolicy "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/bigtable/garbagecollectionpolicy"
-	instance "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/bigtable/instance"
-	instanceiambinding "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/bigtable/instanceiambinding"
-	instanceiammember "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/bigtable/instanceiammember"
-	instanceiampolicy "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/bigtable/instanceiampolicy"
-	table "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/bigtable/table"
-	tableiambinding "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/bigtable/tableiambinding"
-	tableiammember "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/bigtable/tableiammember"
-	tableiampolicy "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/bigtable/tableiampolicy"
+	appprofile "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/bigtable/appprofile"
+	garbagecollectionpolicy "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/bigtable/garbagecollectionpolicy"
+	instance "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/bigtable/instance"
+	instanceiambinding "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/bigtable/instanceiambinding"
+	instanceiammember "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/bigtable/instanceiammember"
+	instanceiampolicy "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/bigtable/instanceiampolicy"
+	table "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/bigtable/table"
+	tableiambinding "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/bigtable/tableiambinding"
+	tableiammember "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/bigtable/tableiammember"
+	tableiampolicy "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/bigtable/tableiampolicy"
 )
 
 // Setup_bigtable creates all controllers with the supplied logger and adds them to
@@ -59,6 +59,27 @@ func SetupGated_bigtable(mgr ctrl.Manager, o controller.Options) error {
 		tableiampolicy.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_bigtable registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_bigtable(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		appprofile.SetupWebhookWithManager,
+		garbagecollectionpolicy.SetupWebhookWithManager,
+		instance.SetupWebhookWithManager,
+		instanceiambinding.SetupWebhookWithManager,
+		instanceiammember.SetupWebhookWithManager,
+		instanceiampolicy.SetupWebhookWithManager,
+		table.SetupWebhookWithManager,
+		tableiambinding.SetupWebhookWithManager,
+		tableiammember.SetupWebhookWithManager,
+		tableiampolicy.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

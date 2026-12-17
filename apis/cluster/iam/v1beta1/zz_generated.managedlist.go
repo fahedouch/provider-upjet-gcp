@@ -7,8 +7,8 @@ package v1beta1
 
 import resource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 
-// GetItems of this WorkloadIdentityPoolList.
-func (l *WorkloadIdentityPoolList) GetItems() []resource.Managed {
+// GetItems of this DenyPolicyList.
+func (l *DenyPolicyList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -16,8 +16,62 @@ func (l *WorkloadIdentityPoolList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this WorkloadIdentityPoolProviderList.
-func (l *WorkloadIdentityPoolProviderList) GetItems() []resource.Managed {
+// GetItems of this FolderPolicyBindingList.
+func (l *FolderPolicyBindingList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
+// GetItems of this OAuthClientCredentialList.
+func (l *OAuthClientCredentialList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
+// GetItems of this OAuthClientList.
+func (l *OAuthClientList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
+// GetItems of this OrganizationPolicyBindingList.
+func (l *OrganizationPolicyBindingList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
+// GetItems of this PrincipalAccessBoundaryPolicyList.
+func (l *PrincipalAccessBoundaryPolicyList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
+// GetItems of this ProjectPolicyBindingList.
+func (l *ProjectPolicyBindingList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
+// GetItems of this WorkloadIdentityPoolList.
+func (l *WorkloadIdentityPoolList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]

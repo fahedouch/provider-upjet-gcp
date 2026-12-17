@@ -15,9 +15,10 @@ spec:
       matchLabels:
         testing.upbound.io/example-name: value
 
+
 ---
 
-apiVersion: cloudrun.gcp.upbound.io/v1beta1
+apiVersion: cloudrun.gcp.upbound.io/v1beta2
 kind: V2Service
 metadata:
   annotations:
@@ -31,8 +32,9 @@ spec:
     ingress: "INGRESS_TRAFFIC_ALL"
     location: us-central1
     template:
-    - containers:
+      containers:
       - image: us-docker.pkg.dev/cloudrun/container/hello
+
 
 ---
 
@@ -50,6 +52,7 @@ spec:
     description: For keyname resources.
     parent: projects/&{project_id}
     shortName: keyname
+
 
 ---
 

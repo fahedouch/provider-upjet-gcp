@@ -9,25 +9,25 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	analyticshubdataexchange "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/analyticshubdataexchange"
-	analyticshubdataexchangeiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/analyticshubdataexchangeiammember"
-	analyticshublisting "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/analyticshublisting"
-	analyticshublistingsubscription "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/analyticshublistingsubscription"
-	connection "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/connection"
-	dataset "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/dataset"
-	datasetaccess "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/datasetaccess"
-	datasetiambinding "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/datasetiambinding"
-	datasetiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/datasetiammember"
-	datasetiampolicy "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/datasetiampolicy"
-	datatransferconfig "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/datatransferconfig"
-	job "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/job"
-	reservation "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/reservation"
-	reservationassignment "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/reservationassignment"
-	routine "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/routine"
-	table "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/table"
-	tableiambinding "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/tableiambinding"
-	tableiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/tableiammember"
-	tableiampolicy "github.com/upbound/provider-gcp/v2/internal/controller/cluster/bigquery/tableiampolicy"
+	analyticshubdataexchange "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/analyticshubdataexchange"
+	analyticshubdataexchangeiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/analyticshubdataexchangeiammember"
+	analyticshublisting "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/analyticshublisting"
+	analyticshublistingsubscription "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/analyticshublistingsubscription"
+	connection "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/connection"
+	dataset "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/dataset"
+	datasetaccess "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/datasetaccess"
+	datasetiambinding "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/datasetiambinding"
+	datasetiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/datasetiammember"
+	datasetiampolicy "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/datasetiampolicy"
+	datatransferconfig "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/datatransferconfig"
+	job "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/job"
+	reservation "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/reservation"
+	reservationassignment "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/reservationassignment"
+	routine "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/routine"
+	table "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/table"
+	tableiambinding "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/tableiambinding"
+	tableiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/tableiammember"
+	tableiampolicy "github.com/upbound/provider-gcp/v3/internal/controller/cluster/bigquery/tableiampolicy"
 )
 
 // Setup_bigquery creates all controllers with the supplied logger and adds them to
@@ -86,6 +86,36 @@ func SetupGated_bigquery(mgr ctrl.Manager, o controller.Options) error {
 		tableiampolicy.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_bigquery registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_bigquery(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		analyticshubdataexchange.SetupWebhookWithManager,
+		analyticshubdataexchangeiammember.SetupWebhookWithManager,
+		analyticshublisting.SetupWebhookWithManager,
+		analyticshublistingsubscription.SetupWebhookWithManager,
+		connection.SetupWebhookWithManager,
+		dataset.SetupWebhookWithManager,
+		datasetaccess.SetupWebhookWithManager,
+		datasetiambinding.SetupWebhookWithManager,
+		datasetiammember.SetupWebhookWithManager,
+		datasetiampolicy.SetupWebhookWithManager,
+		datatransferconfig.SetupWebhookWithManager,
+		job.SetupWebhookWithManager,
+		reservation.SetupWebhookWithManager,
+		reservationassignment.SetupWebhookWithManager,
+		routine.SetupWebhookWithManager,
+		table.SetupWebhookWithManager,
+		tableiambinding.SetupWebhookWithManager,
+		tableiammember.SetupWebhookWithManager,
+		tableiampolicy.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

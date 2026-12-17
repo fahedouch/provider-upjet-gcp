@@ -10,8 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
-	v2 "github.com/crossplane/crossplane-runtime/v2/apis/common/v2"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type AuthorizationAttemptInfoInitParameters struct {
@@ -76,11 +75,18 @@ type CertificateInitParameters struct {
 	// Certificate data for a SelfManaged Certificate.
 	// SelfManaged Certificates are uploaded by the user. Updating such
 	// certificates before they expire remains the user's responsibility.
+	// The certificate data can be updated in place; changes to pem_certificate
+	// and pem_private_key are applied via the API's PATCH method instead of
+	// forcing recreation of the certificate.
 	// Structure is documented below.
 	SelfManaged *SelfManagedInitParameters `json:"selfManaged,omitempty" tf:"self_managed,omitempty"`
 }
 
 type CertificateObservation struct {
+
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
 
 	// A human-readable description of the resource.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
@@ -127,6 +133,9 @@ type CertificateObservation struct {
 	// Certificate data for a SelfManaged Certificate.
 	// SelfManaged Certificates are uploaded by the user. Updating such
 	// certificates before they expire remains the user's responsibility.
+	// The certificate data can be updated in place; changes to pem_certificate
+	// and pem_private_key are applied via the API's PATCH method instead of
+	// forcing recreation of the certificate.
 	// Structure is documented below.
 	SelfManaged *SelfManagedObservation `json:"selfManaged,omitempty" tf:"self_managed,omitempty"`
 
@@ -180,6 +189,9 @@ type CertificateParameters struct {
 	// Certificate data for a SelfManaged Certificate.
 	// SelfManaged Certificates are uploaded by the user. Updating such
 	// certificates before they expire remains the user's responsibility.
+	// The certificate data can be updated in place; changes to pem_certificate
+	// and pem_private_key are applied via the API's PATCH method instead of
+	// forcing recreation of the certificate.
 	// Structure is documented below.
 	// +kubebuilder:validation:Optional
 	SelfManaged *SelfManagedParameters `json:"selfManaged,omitempty" tf:"self_managed,omitempty"`
@@ -188,31 +200,31 @@ type CertificateParameters struct {
 type ManagedInitParameters struct {
 
 	// Authorizations that will be used for performing domain authorization. Either issuanceConfig or dnsAuthorizations should be specificed, but not both.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/certificatemanager/v1beta1.DNSAuthorization
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/certificatemanager/v1beta1.DNSAuthorization
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	DNSAuthorizations []*string `json:"dnsAuthorizations,omitempty" tf:"dns_authorizations,omitempty"`
 
 	// References to DNSAuthorization in certificatemanager to populate dnsAuthorizations.
 	// +kubebuilder:validation:Optional
-	DNSAuthorizationsRefs []v1.NamespacedReference `json:"dnsAuthorizationsRefs,omitempty" tf:"-"`
+	DNSAuthorizationsRefs []v2.NamespacedReference `json:"dnsAuthorizationsRefs,omitempty" tf:"-"`
 
 	// Selector for a list of DNSAuthorization in certificatemanager to populate dnsAuthorizations.
 	// +kubebuilder:validation:Optional
-	DNSAuthorizationsSelector *v1.NamespacedSelector `json:"dnsAuthorizationsSelector,omitempty" tf:"-"`
+	DNSAuthorizationsSelector *v2.NamespacedSelector `json:"dnsAuthorizationsSelector,omitempty" tf:"-"`
 
 	// The domains for which a managed SSL certificate will be generated.
 	// Wildcard domains are only supported with DNS challenge resolution
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/certificatemanager/v1beta1.DNSAuthorization
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/certificatemanager/v1beta1.DNSAuthorization
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("domain",false)
 	Domains []*string `json:"domains,omitempty" tf:"domains,omitempty"`
 
 	// References to DNSAuthorization in certificatemanager to populate domains.
 	// +kubebuilder:validation:Optional
-	DomainsRefs []v1.NamespacedReference `json:"domainsRefs,omitempty" tf:"-"`
+	DomainsRefs []v2.NamespacedReference `json:"domainsRefs,omitempty" tf:"-"`
 
 	// Selector for a list of DNSAuthorization in certificatemanager to populate domains.
 	// +kubebuilder:validation:Optional
-	DomainsSelector *v1.NamespacedSelector `json:"domainsSelector,omitempty" tf:"-"`
+	DomainsSelector *v2.NamespacedSelector `json:"domainsSelector,omitempty" tf:"-"`
 
 	// The resource name for a CertificateIssuanceConfig used to configure private PKI certificates in the format projects//locations//certificateIssuanceConfigs/*.
 	// If this field is not set, the certificates will instead be publicly signed as documented at https://cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs#caa.
@@ -253,33 +265,33 @@ type ManagedObservation struct {
 type ManagedParameters struct {
 
 	// Authorizations that will be used for performing domain authorization. Either issuanceConfig or dnsAuthorizations should be specificed, but not both.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/certificatemanager/v1beta1.DNSAuthorization
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/certificatemanager/v1beta1.DNSAuthorization
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	DNSAuthorizations []*string `json:"dnsAuthorizations,omitempty" tf:"dns_authorizations,omitempty"`
 
 	// References to DNSAuthorization in certificatemanager to populate dnsAuthorizations.
 	// +kubebuilder:validation:Optional
-	DNSAuthorizationsRefs []v1.NamespacedReference `json:"dnsAuthorizationsRefs,omitempty" tf:"-"`
+	DNSAuthorizationsRefs []v2.NamespacedReference `json:"dnsAuthorizationsRefs,omitempty" tf:"-"`
 
 	// Selector for a list of DNSAuthorization in certificatemanager to populate dnsAuthorizations.
 	// +kubebuilder:validation:Optional
-	DNSAuthorizationsSelector *v1.NamespacedSelector `json:"dnsAuthorizationsSelector,omitempty" tf:"-"`
+	DNSAuthorizationsSelector *v2.NamespacedSelector `json:"dnsAuthorizationsSelector,omitempty" tf:"-"`
 
 	// The domains for which a managed SSL certificate will be generated.
 	// Wildcard domains are only supported with DNS challenge resolution
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/certificatemanager/v1beta1.DNSAuthorization
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/certificatemanager/v1beta1.DNSAuthorization
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("domain",false)
 	// +kubebuilder:validation:Optional
 	Domains []*string `json:"domains,omitempty" tf:"domains,omitempty"`
 
 	// References to DNSAuthorization in certificatemanager to populate domains.
 	// +kubebuilder:validation:Optional
-	DomainsRefs []v1.NamespacedReference `json:"domainsRefs,omitempty" tf:"-"`
+	DomainsRefs []v2.NamespacedReference `json:"domainsRefs,omitempty" tf:"-"`
 
 	// Selector for a list of DNSAuthorization in certificatemanager to populate domains.
 	// +kubebuilder:validation:Optional
-	DomainsSelector *v1.NamespacedSelector `json:"domainsSelector,omitempty" tf:"-"`
+	DomainsSelector *v2.NamespacedSelector `json:"domainsSelector,omitempty" tf:"-"`
 
 	// The resource name for a CertificateIssuanceConfig used to configure private PKI certificates in the format projects//locations//certificateIssuanceConfigs/*.
 	// If this field is not set, the certificates will instead be publicly signed as documented at https://cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs#caa.
@@ -312,7 +324,7 @@ type SelfManagedInitParameters struct {
 	// The certificate chain in PEM-encoded form.
 	// Leaf certificate comes first, followed by intermediate ones if any.
 	// Note: This property is sensitive and will not be displayed in the plan.
-	CertificatePemSecretRef *v1.LocalSecretKeySelector `json:"certificatePemSecretRef,omitempty" tf:"-"`
+	CertificatePemSecretRef *v2.LocalSecretKeySelector `json:"certificatePemSecretRef,omitempty" tf:"-"`
 
 	// The certificate chain in PEM-encoded form.
 	// Leaf certificate comes first, followed by intermediate ones if any.
@@ -320,11 +332,11 @@ type SelfManagedInitParameters struct {
 
 	// The private key of the leaf certificate in PEM-encoded form.
 	// Note: This property is sensitive and will not be displayed in the plan.
-	PemPrivateKeySecretRef *v1.LocalSecretKeySelector `json:"pemPrivateKeySecretRef,omitempty" tf:"-"`
+	PemPrivateKeySecretRef *v2.LocalSecretKeySelector `json:"pemPrivateKeySecretRef,omitempty" tf:"-"`
 
 	// The private key of the leaf certificate in PEM-encoded form.
 	// Note: This property is sensitive and will not be displayed in the plan.
-	PrivateKeyPemSecretRef *v1.LocalSecretKeySelector `json:"privateKeyPemSecretRef,omitempty" tf:"-"`
+	PrivateKeyPemSecretRef *v2.LocalSecretKeySelector `json:"privateKeyPemSecretRef,omitempty" tf:"-"`
 }
 
 type SelfManagedObservation struct {
@@ -340,7 +352,7 @@ type SelfManagedParameters struct {
 	// Leaf certificate comes first, followed by intermediate ones if any.
 	// Note: This property is sensitive and will not be displayed in the plan.
 	// +kubebuilder:validation:Optional
-	CertificatePemSecretRef *v1.LocalSecretKeySelector `json:"certificatePemSecretRef,omitempty" tf:"-"`
+	CertificatePemSecretRef *v2.LocalSecretKeySelector `json:"certificatePemSecretRef,omitempty" tf:"-"`
 
 	// The certificate chain in PEM-encoded form.
 	// Leaf certificate comes first, followed by intermediate ones if any.
@@ -350,12 +362,12 @@ type SelfManagedParameters struct {
 	// The private key of the leaf certificate in PEM-encoded form.
 	// Note: This property is sensitive and will not be displayed in the plan.
 	// +kubebuilder:validation:Optional
-	PemPrivateKeySecretRef *v1.LocalSecretKeySelector `json:"pemPrivateKeySecretRef,omitempty" tf:"-"`
+	PemPrivateKeySecretRef *v2.LocalSecretKeySelector `json:"pemPrivateKeySecretRef,omitempty" tf:"-"`
 
 	// The private key of the leaf certificate in PEM-encoded form.
 	// Note: This property is sensitive and will not be displayed in the plan.
 	// +kubebuilder:validation:Optional
-	PrivateKeyPemSecretRef *v1.LocalSecretKeySelector `json:"privateKeyPemSecretRef,omitempty" tf:"-"`
+	PrivateKeyPemSecretRef *v2.LocalSecretKeySelector `json:"privateKeyPemSecretRef,omitempty" tf:"-"`
 }
 
 // CertificateSpec defines the desired state of Certificate
@@ -377,8 +389,8 @@ type CertificateSpec struct {
 
 // CertificateStatus defines the observed state of Certificate.
 type CertificateStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        CertificateObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               CertificateObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true

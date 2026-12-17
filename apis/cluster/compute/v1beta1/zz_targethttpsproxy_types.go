@@ -10,7 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type TargetHTTPSProxyInitParameters struct {
@@ -61,16 +61,16 @@ type TargetHTTPSProxyInitParameters struct {
 	// URLs to SslCertificate resources that are used to authenticate connections between users and the load balancer.
 	// Currently, you may specify up to 15 SSL certificates. sslCertificates do not apply when the load balancing scheme is set to INTERNAL_SELF_MANAGED.
 	// sslCertificates and certificateManagerCertificates can not be defined together.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.SSLCertificate
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.SSLCertificate
 	SSLCertificates []*string `json:"sslCertificates,omitempty" tf:"ssl_certificates,omitempty"`
 
 	// References to SSLCertificate in compute to populate sslCertificates.
 	// +kubebuilder:validation:Optional
-	SSLCertificatesRefs []v1.Reference `json:"sslCertificatesRefs,omitempty" tf:"-"`
+	SSLCertificatesRefs []v2.Reference `json:"sslCertificatesRefs,omitempty" tf:"-"`
 
 	// Selector for a list of SSLCertificate in compute to populate sslCertificates.
 	// +kubebuilder:validation:Optional
-	SSLCertificatesSelector *v1.Selector `json:"sslCertificatesSelector,omitempty" tf:"-"`
+	SSLCertificatesSelector *v2.Selector `json:"sslCertificatesSelector,omitempty" tf:"-"`
 
 	// A reference to the SslPolicy resource that will be associated with
 	// the TargetHttpsProxy resource. If not set, the TargetHttpsProxy
@@ -90,7 +90,17 @@ type TargetHTTPSProxyInitParameters struct {
 	// deleting or recreating a referenced ServerTlsPolicy resource, you will
 	// receive a resourceInUseByAnotherResource error. Use lifecycle.create_before_destroy
 	// within the ServerTlsPolicy resource to avoid this.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/networksecurity/v1beta1.ServerTLSPolicy
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	ServerTLSPolicy *string `json:"serverTlsPolicy,omitempty" tf:"server_tls_policy,omitempty"`
+
+	// Reference to a ServerTLSPolicy in networksecurity to populate serverTlsPolicy.
+	// +kubebuilder:validation:Optional
+	ServerTLSPolicyRef *v2.Reference `json:"serverTlsPolicyRef,omitempty" tf:"-"`
+
+	// Selector for a ServerTLSPolicy in networksecurity to populate serverTlsPolicy.
+	// +kubebuilder:validation:Optional
+	ServerTLSPolicySelector *v2.Selector `json:"serverTlsPolicySelector,omitempty" tf:"-"`
 
 	// Specifies whether TLS 1.3 0-RTT Data (“Early Data”) should be accepted for this service.
 	// Early Data allows a TLS resumption handshake to include the initial application payload
@@ -101,17 +111,17 @@ type TargetHTTPSProxyInitParameters struct {
 
 	// A reference to the UrlMap resource that defines the mapping from URL
 	// to the BackendService.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta2.URLMap
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta2.URLMap
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	URLMap *string `json:"urlMap,omitempty" tf:"url_map,omitempty"`
 
 	// Reference to a URLMap in compute to populate urlMap.
 	// +kubebuilder:validation:Optional
-	URLMapRef *v1.Reference `json:"urlMapRef,omitempty" tf:"-"`
+	URLMapRef *v2.Reference `json:"urlMapRef,omitempty" tf:"-"`
 
 	// Selector for a URLMap in compute to populate urlMap.
 	// +kubebuilder:validation:Optional
-	URLMapSelector *v1.Selector `json:"urlMapSelector,omitempty" tf:"-"`
+	URLMapSelector *v2.Selector `json:"urlMapSelector,omitempty" tf:"-"`
 }
 
 type TargetHTTPSProxyObservation struct {
@@ -131,6 +141,10 @@ type TargetHTTPSProxyObservation struct {
 
 	// Creation timestamp in RFC3339 text format.
 	CreationTimestamp *string `json:"creationTimestamp,omitempty" tf:"creation_timestamp,omitempty"`
+
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
 
 	// An optional description of this resource.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
@@ -270,17 +284,17 @@ type TargetHTTPSProxyParameters struct {
 	// URLs to SslCertificate resources that are used to authenticate connections between users and the load balancer.
 	// Currently, you may specify up to 15 SSL certificates. sslCertificates do not apply when the load balancing scheme is set to INTERNAL_SELF_MANAGED.
 	// sslCertificates and certificateManagerCertificates can not be defined together.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta1.SSLCertificate
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta1.SSLCertificate
 	// +kubebuilder:validation:Optional
 	SSLCertificates []*string `json:"sslCertificates,omitempty" tf:"ssl_certificates,omitempty"`
 
 	// References to SSLCertificate in compute to populate sslCertificates.
 	// +kubebuilder:validation:Optional
-	SSLCertificatesRefs []v1.Reference `json:"sslCertificatesRefs,omitempty" tf:"-"`
+	SSLCertificatesRefs []v2.Reference `json:"sslCertificatesRefs,omitempty" tf:"-"`
 
 	// Selector for a list of SSLCertificate in compute to populate sslCertificates.
 	// +kubebuilder:validation:Optional
-	SSLCertificatesSelector *v1.Selector `json:"sslCertificatesSelector,omitempty" tf:"-"`
+	SSLCertificatesSelector *v2.Selector `json:"sslCertificatesSelector,omitempty" tf:"-"`
 
 	// A reference to the SslPolicy resource that will be associated with
 	// the TargetHttpsProxy resource. If not set, the TargetHttpsProxy
@@ -301,8 +315,18 @@ type TargetHTTPSProxyParameters struct {
 	// deleting or recreating a referenced ServerTlsPolicy resource, you will
 	// receive a resourceInUseByAnotherResource error. Use lifecycle.create_before_destroy
 	// within the ServerTlsPolicy resource to avoid this.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/networksecurity/v1beta1.ServerTLSPolicy
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	ServerTLSPolicy *string `json:"serverTlsPolicy,omitempty" tf:"server_tls_policy,omitempty"`
+
+	// Reference to a ServerTLSPolicy in networksecurity to populate serverTlsPolicy.
+	// +kubebuilder:validation:Optional
+	ServerTLSPolicyRef *v2.Reference `json:"serverTlsPolicyRef,omitempty" tf:"-"`
+
+	// Selector for a ServerTLSPolicy in networksecurity to populate serverTlsPolicy.
+	// +kubebuilder:validation:Optional
+	ServerTLSPolicySelector *v2.Selector `json:"serverTlsPolicySelector,omitempty" tf:"-"`
 
 	// Specifies whether TLS 1.3 0-RTT Data (“Early Data”) should be accepted for this service.
 	// Early Data allows a TLS resumption handshake to include the initial application payload
@@ -314,24 +338,24 @@ type TargetHTTPSProxyParameters struct {
 
 	// A reference to the UrlMap resource that defines the mapping from URL
 	// to the BackendService.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/compute/v1beta2.URLMap
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/compute/v1beta2.URLMap
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	URLMap *string `json:"urlMap,omitempty" tf:"url_map,omitempty"`
 
 	// Reference to a URLMap in compute to populate urlMap.
 	// +kubebuilder:validation:Optional
-	URLMapRef *v1.Reference `json:"urlMapRef,omitempty" tf:"-"`
+	URLMapRef *v2.Reference `json:"urlMapRef,omitempty" tf:"-"`
 
 	// Selector for a URLMap in compute to populate urlMap.
 	// +kubebuilder:validation:Optional
-	URLMapSelector *v1.Selector `json:"urlMapSelector,omitempty" tf:"-"`
+	URLMapSelector *v2.Selector `json:"urlMapSelector,omitempty" tf:"-"`
 }
 
 // TargetHTTPSProxySpec defines the desired state of TargetHTTPSProxy
 type TargetHTTPSProxySpec struct {
-	v1.ResourceSpec `json:",inline"`
-	ForProvider     TargetHTTPSProxyParameters `json:"forProvider"`
+	v2.ClusterManagedResourceSpec `json:",inline"`
+	ForProvider                   TargetHTTPSProxyParameters `json:"forProvider"`
 	// THIS IS A BETA FIELD. It will be honored
 	// unless the Management Policies feature flag is disabled.
 	// InitProvider holds the same fields as ForProvider, with the exception
@@ -347,8 +371,8 @@ type TargetHTTPSProxySpec struct {
 
 // TargetHTTPSProxyStatus defines the observed state of TargetHTTPSProxy.
 type TargetHTTPSProxyStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        TargetHTTPSProxyObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               TargetHTTPSProxyObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true

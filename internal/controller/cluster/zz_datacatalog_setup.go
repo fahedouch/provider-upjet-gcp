@@ -9,12 +9,12 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	entry "github.com/upbound/provider-gcp/v2/internal/controller/cluster/datacatalog/entry"
-	entrygroup "github.com/upbound/provider-gcp/v2/internal/controller/cluster/datacatalog/entrygroup"
-	policytag "github.com/upbound/provider-gcp/v2/internal/controller/cluster/datacatalog/policytag"
-	tag "github.com/upbound/provider-gcp/v2/internal/controller/cluster/datacatalog/tag"
-	tagtemplate "github.com/upbound/provider-gcp/v2/internal/controller/cluster/datacatalog/tagtemplate"
-	taxonomy "github.com/upbound/provider-gcp/v2/internal/controller/cluster/datacatalog/taxonomy"
+	entry "github.com/upbound/provider-gcp/v3/internal/controller/cluster/datacatalog/entry"
+	entrygroup "github.com/upbound/provider-gcp/v3/internal/controller/cluster/datacatalog/entrygroup"
+	policytag "github.com/upbound/provider-gcp/v3/internal/controller/cluster/datacatalog/policytag"
+	tag "github.com/upbound/provider-gcp/v3/internal/controller/cluster/datacatalog/tag"
+	tagtemplate "github.com/upbound/provider-gcp/v3/internal/controller/cluster/datacatalog/tagtemplate"
+	taxonomy "github.com/upbound/provider-gcp/v3/internal/controller/cluster/datacatalog/taxonomy"
 )
 
 // Setup_datacatalog creates all controllers with the supplied logger and adds them to
@@ -47,6 +47,23 @@ func SetupGated_datacatalog(mgr ctrl.Manager, o controller.Options) error {
 		taxonomy.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_datacatalog registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_datacatalog(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		entry.SetupWebhookWithManager,
+		entrygroup.SetupWebhookWithManager,
+		policytag.SetupWebhookWithManager,
+		tag.SetupWebhookWithManager,
+		tagtemplate.SetupWebhookWithManager,
+		taxonomy.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

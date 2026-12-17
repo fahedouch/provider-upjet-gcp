@@ -7,7 +7,7 @@ package dns
 import (
 	"github.com/crossplane/upjet/v2/pkg/config"
 
-	"github.com/upbound/provider-gcp/v2/config/cluster/common"
+	"github.com/upbound/provider-gcp/v3/config/cluster/common"
 )
 
 // Configure configures individual resources by adding custom
@@ -33,7 +33,7 @@ func Configure(p *config.Provider) {
 	})
 
 	p.AddResourceConfigurator("google_dns_record_set", func(r *config.Resource) {
-		config.MarkAsRequired(r.TerraformResource, "managed_zone")
+		r.MarkAsRequired("managed_zone")
 		delete(r.References, "name")
 	})
 }

@@ -9,14 +9,14 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	agent "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dialogflowcx/agent"
-	entitytype "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dialogflowcx/entitytype"
-	environment "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dialogflowcx/environment"
-	flow "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dialogflowcx/flow"
-	intent "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dialogflowcx/intent"
-	page "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dialogflowcx/page"
-	version "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dialogflowcx/version"
-	webhook "github.com/upbound/provider-gcp/v2/internal/controller/cluster/dialogflowcx/webhook"
+	agent "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dialogflowcx/agent"
+	entitytype "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dialogflowcx/entitytype"
+	environment "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dialogflowcx/environment"
+	flow "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dialogflowcx/flow"
+	intent "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dialogflowcx/intent"
+	page "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dialogflowcx/page"
+	version "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dialogflowcx/version"
+	webhook "github.com/upbound/provider-gcp/v3/internal/controller/cluster/dialogflowcx/webhook"
 )
 
 // Setup_dialogflowcx creates all controllers with the supplied logger and adds them to
@@ -53,6 +53,25 @@ func SetupGated_dialogflowcx(mgr ctrl.Manager, o controller.Options) error {
 		webhook.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_dialogflowcx registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_dialogflowcx(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		agent.SetupWebhookWithManager,
+		entitytype.SetupWebhookWithManager,
+		environment.SetupWebhookWithManager,
+		flow.SetupWebhookWithManager,
+		intent.SetupWebhookWithManager,
+		page.SetupWebhookWithManager,
+		version.SetupWebhookWithManager,
+		webhook.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

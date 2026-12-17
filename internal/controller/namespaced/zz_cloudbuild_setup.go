@@ -9,8 +9,8 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	trigger "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/cloudbuild/trigger"
-	workerpool "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/cloudbuild/workerpool"
+	trigger "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/cloudbuild/trigger"
+	workerpool "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/cloudbuild/workerpool"
 )
 
 // Setup_cloudbuild creates all controllers with the supplied logger and adds them to
@@ -35,6 +35,19 @@ func SetupGated_cloudbuild(mgr ctrl.Manager, o controller.Options) error {
 		workerpool.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_cloudbuild registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_cloudbuild(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		trigger.SetupWebhookWithManager,
+		workerpool.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

@@ -9,20 +9,21 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	bucket "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/bucket"
-	bucketaccesscontrol "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/bucketaccesscontrol"
-	bucketacl "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/bucketacl"
-	bucketiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/bucketiammember"
-	bucketiampolicy "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/bucketiampolicy"
-	bucketobject "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/bucketobject"
-	defaultobjectaccesscontrol "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/defaultobjectaccesscontrol"
-	defaultobjectacl "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/defaultobjectacl"
-	hmackey "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/hmackey"
-	managedfolder "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/managedfolder"
-	managedfolderiammember "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/managedfolderiammember"
-	notification "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/notification"
-	objectaccesscontrol "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/objectaccesscontrol"
-	objectacl "github.com/upbound/provider-gcp/v2/internal/controller/cluster/storage/objectacl"
+	bucket "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/bucket"
+	bucketaccesscontrol "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/bucketaccesscontrol"
+	bucketacl "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/bucketacl"
+	bucketiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/bucketiammember"
+	bucketiampolicy "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/bucketiampolicy"
+	bucketobject "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/bucketobject"
+	defaultobjectaccesscontrol "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/defaultobjectaccesscontrol"
+	defaultobjectacl "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/defaultobjectacl"
+	hmackey "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/hmackey"
+	insightsreportconfig "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/insightsreportconfig"
+	managedfolder "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/managedfolder"
+	managedfolderiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/managedfolderiammember"
+	notification "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/notification"
+	objectaccesscontrol "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/objectaccesscontrol"
+	objectacl "github.com/upbound/provider-gcp/v3/internal/controller/cluster/storage/objectacl"
 )
 
 // Setup_storage creates all controllers with the supplied logger and adds them to
@@ -38,6 +39,7 @@ func Setup_storage(mgr ctrl.Manager, o controller.Options) error {
 		defaultobjectaccesscontrol.Setup,
 		defaultobjectacl.Setup,
 		hmackey.Setup,
+		insightsreportconfig.Setup,
 		managedfolder.Setup,
 		managedfolderiammember.Setup,
 		notification.Setup,
@@ -64,6 +66,7 @@ func SetupGated_storage(mgr ctrl.Manager, o controller.Options) error {
 		defaultobjectaccesscontrol.SetupGated,
 		defaultobjectacl.SetupGated,
 		hmackey.SetupGated,
+		insightsreportconfig.SetupGated,
 		managedfolder.SetupGated,
 		managedfolderiammember.SetupGated,
 		notification.SetupGated,
@@ -71,6 +74,32 @@ func SetupGated_storage(mgr ctrl.Manager, o controller.Options) error {
 		objectacl.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_storage registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_storage(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		bucket.SetupWebhookWithManager,
+		bucketaccesscontrol.SetupWebhookWithManager,
+		bucketacl.SetupWebhookWithManager,
+		bucketiammember.SetupWebhookWithManager,
+		bucketiampolicy.SetupWebhookWithManager,
+		bucketobject.SetupWebhookWithManager,
+		defaultobjectaccesscontrol.SetupWebhookWithManager,
+		defaultobjectacl.SetupWebhookWithManager,
+		hmackey.SetupWebhookWithManager,
+		insightsreportconfig.SetupWebhookWithManager,
+		managedfolder.SetupWebhookWithManager,
+		managedfolderiammember.SetupWebhookWithManager,
+		notification.SetupWebhookWithManager,
+		objectaccesscontrol.SetupWebhookWithManager,
+		objectacl.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

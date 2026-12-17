@@ -9,7 +9,7 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	job "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/dataflow/job"
+	job "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/dataflow/job"
 )
 
 // Setup_dataflow creates all controllers with the supplied logger and adds them to
@@ -32,6 +32,18 @@ func SetupGated_dataflow(mgr ctrl.Manager, o controller.Options) error {
 		job.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_dataflow registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_dataflow(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		job.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

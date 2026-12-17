@@ -9,7 +9,7 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	connector "github.com/upbound/provider-gcp/v2/internal/controller/cluster/vpcaccess/connector"
+	connector "github.com/upbound/provider-gcp/v3/internal/controller/cluster/vpcaccess/connector"
 )
 
 // Setup_vpcaccess creates all controllers with the supplied logger and adds them to
@@ -32,6 +32,18 @@ func SetupGated_vpcaccess(mgr ctrl.Manager, o controller.Options) error {
 		connector.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_vpcaccess registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_vpcaccess(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		connector.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

@@ -9,7 +9,8 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	queue "github.com/upbound/provider-gcp/v2/internal/controller/cluster/cloudtasks/queue"
+	queue "github.com/upbound/provider-gcp/v3/internal/controller/cluster/cloudtasks/queue"
+	queueiammember "github.com/upbound/provider-gcp/v3/internal/controller/cluster/cloudtasks/queueiammember"
 )
 
 // Setup_cloudtasks creates all controllers with the supplied logger and adds them to
@@ -17,6 +18,7 @@ import (
 func Setup_cloudtasks(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
 		queue.Setup,
+		queueiammember.Setup,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err
@@ -30,8 +32,22 @@ func Setup_cloudtasks(mgr ctrl.Manager, o controller.Options) error {
 func SetupGated_cloudtasks(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
 		queue.SetupGated,
+		queueiammember.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_cloudtasks registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_cloudtasks(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		queue.SetupWebhookWithManager,
+		queueiammember.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

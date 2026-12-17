@@ -10,36 +10,13 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
-type VersionInitParameters struct {
-
-	// The description of the version. The maximum length is 500 characters. If exceeded, the request is rejected.
-	Description *string `json:"description,omitempty" tf:"description,omitempty"`
-
-	// The human-readable name of the version. Limit of 64 characters.
-	DisplayName *string `json:"displayName,omitempty" tf:"display_name,omitempty"`
-
-	// The Flow to create an Version for.
-	// Format: projects//locations//agents//flows/.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/dialogflowcx/v1beta2.Agent
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("start_flow",true)
-	Parent *string `json:"parent,omitempty" tf:"parent,omitempty"`
-
-	// Reference to a Agent in dialogflowcx to populate parent.
-	// +kubebuilder:validation:Optional
-	ParentRef *v1.Reference `json:"parentRef,omitempty" tf:"-"`
-
-	// Selector for a Agent in dialogflowcx to populate parent.
-	// +kubebuilder:validation:Optional
-	ParentSelector *v1.Selector `json:"parentSelector,omitempty" tf:"-"`
+type NluSettingsInitParameters struct {
 }
 
-type VersionNluSettingsInitParameters struct {
-}
-
-type VersionNluSettingsObservation struct {
+type NluSettingsObservation struct {
 
 	// To filter out false positive results and still get variety in matched natural language inputs for your agent, you can tune the machine learning classification threshold. If the returned score value is less than the threshold value, then a no-match event will be triggered.
 	// The score values range from 0.0 (completely uncertain) to 1.0 (completely certain). If set to 0.0, the default of 0.3 is used.
@@ -52,13 +29,40 @@ type VersionNluSettingsObservation struct {
 	ModelType *string `json:"modelType,omitempty" tf:"model_type,omitempty"`
 }
 
-type VersionNluSettingsParameters struct {
+type NluSettingsParameters struct {
+}
+
+type VersionInitParameters struct {
+
+	// The description of the version. The maximum length is 500 characters. If exceeded, the request is rejected.
+	Description *string `json:"description,omitempty" tf:"description,omitempty"`
+
+	// The human-readable name of the version. Limit of 64 characters.
+	DisplayName *string `json:"displayName,omitempty" tf:"display_name,omitempty"`
+
+	// The Flow to create an Version for.
+	// Format: projects//locations//agents//flows/.
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/dialogflowcx/v1beta2.Agent
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("start_flow",true)
+	Parent *string `json:"parent,omitempty" tf:"parent,omitempty"`
+
+	// Reference to a Agent in dialogflowcx to populate parent.
+	// +kubebuilder:validation:Optional
+	ParentRef *v2.Reference `json:"parentRef,omitempty" tf:"-"`
+
+	// Selector for a Agent in dialogflowcx to populate parent.
+	// +kubebuilder:validation:Optional
+	ParentSelector *v2.Selector `json:"parentSelector,omitempty" tf:"-"`
 }
 
 type VersionObservation struct {
 
 	// A timestamp in RFC3339 UTC "Zulu" format, with nanosecond resolution and up to nine fractional digits. Examples: "2014-10-02T15:01:23Z" and "2014-10-02T15:01:23.045123456Z".
 	CreateTime *string `json:"createTime,omitempty" tf:"create_time,omitempty"`
+
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
 
 	// The description of the version. The maximum length is 500 characters. If exceeded, the request is rejected.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
@@ -74,7 +78,7 @@ type VersionObservation struct {
 
 	// The NLU settings of the flow at version creation.
 	// Structure is documented below.
-	NluSettings []VersionNluSettingsObservation `json:"nluSettings,omitempty" tf:"nlu_settings,omitempty"`
+	NluSettings []NluSettingsObservation `json:"nluSettings,omitempty" tf:"nlu_settings,omitempty"`
 
 	// The Flow to create an Version for.
 	// Format: projects//locations//agents//flows/.
@@ -96,24 +100,24 @@ type VersionParameters struct {
 
 	// The Flow to create an Version for.
 	// Format: projects//locations//agents//flows/.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/cluster/dialogflowcx/v1beta2.Agent
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/cluster/dialogflowcx/v1beta2.Agent
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("start_flow",true)
 	// +kubebuilder:validation:Optional
 	Parent *string `json:"parent,omitempty" tf:"parent,omitempty"`
 
 	// Reference to a Agent in dialogflowcx to populate parent.
 	// +kubebuilder:validation:Optional
-	ParentRef *v1.Reference `json:"parentRef,omitempty" tf:"-"`
+	ParentRef *v2.Reference `json:"parentRef,omitempty" tf:"-"`
 
 	// Selector for a Agent in dialogflowcx to populate parent.
 	// +kubebuilder:validation:Optional
-	ParentSelector *v1.Selector `json:"parentSelector,omitempty" tf:"-"`
+	ParentSelector *v2.Selector `json:"parentSelector,omitempty" tf:"-"`
 }
 
 // VersionSpec defines the desired state of Version
 type VersionSpec struct {
-	v1.ResourceSpec `json:",inline"`
-	ForProvider     VersionParameters `json:"forProvider"`
+	v2.ClusterManagedResourceSpec `json:",inline"`
+	ForProvider                   VersionParameters `json:"forProvider"`
 	// THIS IS A BETA FIELD. It will be honored
 	// unless the Management Policies feature flag is disabled.
 	// InitProvider holds the same fields as ForProvider, with the exception
@@ -129,8 +133,8 @@ type VersionSpec struct {
 
 // VersionStatus defines the observed state of Version.
 type VersionStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        VersionObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               VersionObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true

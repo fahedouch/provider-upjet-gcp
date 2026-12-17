@@ -9,7 +9,9 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	gateway "github.com/upbound/provider-gcp/v2/internal/controller/namespaced/networkservices/gateway"
+	gateway "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/networkservices/gateway"
+	lbtrafficextension "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/networkservices/lbtrafficextension"
+	wasmplugin "github.com/upbound/provider-gcp/v3/internal/controller/namespaced/networkservices/wasmplugin"
 )
 
 // Setup_networkservices creates all controllers with the supplied logger and adds them to
@@ -17,6 +19,8 @@ import (
 func Setup_networkservices(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
 		gateway.Setup,
+		lbtrafficextension.Setup,
+		wasmplugin.Setup,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err
@@ -30,8 +34,24 @@ func Setup_networkservices(mgr ctrl.Manager, o controller.Options) error {
 func SetupGated_networkservices(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
 		gateway.SetupGated,
+		lbtrafficextension.SetupGated,
+		wasmplugin.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetupWebhookWithManager_networkservices registers conversion webhooks for all resource kinds in the group.
+func SetupWebhookWithManager_networkservices(mgr ctrl.Manager) error {
+	for _, setup := range []func(ctrl.Manager) error{
+		gateway.SetupWebhookWithManager,
+		lbtrafficextension.SetupWebhookWithManager,
+		wasmplugin.SetupWebhookWithManager,
+	} {
+		if err := setup(mgr); err != nil {
 			return err
 		}
 	}

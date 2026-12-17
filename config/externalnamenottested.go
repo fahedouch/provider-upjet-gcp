@@ -100,8 +100,6 @@ var ExternalNameNotTestedConfigs = map[string]config.ExternalName{
 	"google_folder_access_approval_settings": config.TemplatedStringAsIdentifier("", "folders/{{ .parameters.folder_id }}/accessApprovalSettings"),
 	// Imported by using the following format: organizations/{{organization_id}}/accessApprovalSettings
 	"google_organization_access_approval_settings": config.TemplatedStringAsIdentifier("", "organizations/{{ .parameters.organization_id }}/accessApprovalSettings"),
-	// Imported by using the following format: projects/{{project_id}}/accessApprovalSettings
-	"google_project_access_approval_settings": config.TemplatedStringAsIdentifier("", "projects/{{ .parameters.project_id }}/accessApprovalSettings"),
 
 	// accesscontextmanager
 	//
@@ -285,11 +283,6 @@ var ExternalNameNotTestedConfigs = map[string]config.ExternalName{
 	// Imported by using the following projects/{{project}}/locations/{{location}}/connections/{{connection_id}} roles/viewer user:jane@example.com
 	"google_bigquery_connection_iam_member": config.TemplatedStringAsIdentifier("connection_id", "projects/{{ .setup.configuration.project }}/locations/{{ .parameters.location }}/connections/{{ .external_name }} {{ .parameters.role }} {{ .parameters.member }}"),
 
-	// cloudtasks
-	//
-	// Imported by using the following projects/{{project}}/locations/{{location}}/queues/{{queue}} roles/viewer user:jane@example.com
-	"google_cloud_tasks_queue_iam_member": config.TemplatedStringAsIdentifier("name", "projects/{{ .setup.configuration.project }}/locations/{{ .parameters.location }}/queues/{{ .external_name }} {{ .parameters.role }} {{ .parameters.member }}"),
-
 	// cloudfunctions2
 	//
 	// Imported by using the following projects/{{project}}/locations/{{location}}/functions/{{name}}
@@ -378,13 +371,6 @@ var ExternalNameNotTestedConfigs = map[string]config.ExternalName{
 	//
 	// Imported by using the following {{name}}
 	"google_kms_crypto_key_version": config.NameAsIdentifier,
-
-	// monitoring
-	//
-	// Imported by using the following locations/global/metricsScopes/{{metrics_scope}}/projects/{{name}}
-	"google_monitoring_monitored_project": config.TemplatedStringAsIdentifier("name", " locations/global/metricsScopes/{{ .parameters.metrics_scope }}/projects/{{ .external_name }}"),
-	// Imported by using the following projects/{{project}}/services/{{service_id}}
-	"google_monitoring_service": config.TemplatedStringAsIdentifier("service_id", "projects/{{ .setup.configuration.project }}/services/{{ .external_name }}"),
 
 	// scc
 	//

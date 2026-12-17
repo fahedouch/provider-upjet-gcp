@@ -11,7 +11,7 @@ import (
 	"github.com/crossplane/upjet/v2/pkg/config"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 
-	"github.com/upbound/provider-gcp/v2/config/namespaced/common"
+	"github.com/upbound/provider-gcp/v3/config/namespaced/common"
 )
 
 // Configure configures individual resources by adding custom
@@ -59,7 +59,7 @@ func Configure(p *config.Provider) { //nolint:gocyclo
 			hasActualDiff := false
 			for _, field := range addonsConfigurationsFields {
 				addonDiff, ok := diff.Attributes[fmt.Sprintf("addons_config.0.%s.0.enabled", field)]
-				if ok && !(addonDiff.Old == "" && addonDiff.New == "false") {
+				if ok && (addonDiff.Old != "" || addonDiff.New != "false") {
 					hasActualDiff = true
 					break
 				}

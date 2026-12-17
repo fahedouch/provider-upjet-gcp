@@ -10,8 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
-	v2 "github.com/crossplane/crossplane-runtime/v2/apis/common/v2"
+	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
 type AwsV4AuthenticationInitParameters struct {
@@ -22,7 +21,7 @@ type AwsV4AuthenticationInitParameters struct {
 	// The access key used for s3 bucket authentication.
 	// Required for updating or creating a backend that uses AWS v4 signature authentication, but will not be returned as part of the configuration when queried with a REST API GET request.
 	// Note: This property is sensitive and will not be displayed in the plan.
-	AccessKeySecretRef *v1.LocalSecretKeySelector `json:"accessKeySecretRef,omitempty" tf:"-"`
+	AccessKeySecretRef *v2.LocalSecretKeySelector `json:"accessKeySecretRef,omitempty" tf:"-"`
 
 	// The optional version identifier for the access key. You can use this to keep track of different iterations of your access key.
 	AccessKeyVersion *string `json:"accessKeyVersion,omitempty" tf:"access_key_version,omitempty"`
@@ -55,7 +54,7 @@ type AwsV4AuthenticationParameters struct {
 	// Required for updating or creating a backend that uses AWS v4 signature authentication, but will not be returned as part of the configuration when queried with a REST API GET request.
 	// Note: This property is sensitive and will not be displayed in the plan.
 	// +kubebuilder:validation:Optional
-	AccessKeySecretRef *v1.LocalSecretKeySelector `json:"accessKeySecretRef,omitempty" tf:"-"`
+	AccessKeySecretRef *v2.LocalSecretKeySelector `json:"accessKeySecretRef,omitempty" tf:"-"`
 
 	// The optional version identifier for the access key. You can use this to keep track of different iterations of your access key.
 	// +kubebuilder:validation:Optional
@@ -76,7 +75,7 @@ type BackendInitParameters struct {
 	// See the Backend Services Overview
 	// for an explanation of load balancing modes.
 	// Default value is UTILIZATION.
-	// Possible values are: UTILIZATION, RATE, CONNECTION, CUSTOM_METRICS.
+	// Possible values are: UTILIZATION, RATE, CONNECTION, CUSTOM_METRICS, IN_FLIGHT.
 	BalancingMode *string `json:"balancingMode,omitempty" tf:"balancing_mode,omitempty"`
 
 	// A multiplier applied to the group's maximum servicing capacity
@@ -109,17 +108,17 @@ type BackendInitParameters struct {
 	// Note that you must specify an Instance Group or Network Endpoint
 	// Group resource using the fully-qualified URL, rather than a
 	// partial URL.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/compute/v1beta1.InstanceGroupManager
-	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v2/config/namespaced/compute.InstanceGroupExtractor()
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/compute/v1beta1.InstanceGroupManager
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v3/config/namespaced/compute.InstanceGroupExtractor()
 	Group *string `json:"group,omitempty" tf:"group,omitempty"`
 
 	// Reference to a InstanceGroupManager in compute to populate group.
 	// +kubebuilder:validation:Optional
-	GroupRef *v1.NamespacedReference `json:"groupRef,omitempty" tf:"-"`
+	GroupRef *v2.NamespacedReference `json:"groupRef,omitempty" tf:"-"`
 
 	// Selector for a InstanceGroupManager in compute to populate group.
 	// +kubebuilder:validation:Optional
-	GroupSelector *v1.NamespacedSelector `json:"groupSelector,omitempty" tf:"-"`
+	GroupSelector *v2.NamespacedSelector `json:"groupSelector,omitempty" tf:"-"`
 
 	// The max number of simultaneous connections for the group. Can
 	// be used with either CONNECTION or UTILIZATION balancing modes.
@@ -181,7 +180,7 @@ type BackendObservation struct {
 	// See the Backend Services Overview
 	// for an explanation of load balancing modes.
 	// Default value is UTILIZATION.
-	// Possible values are: UTILIZATION, RATE, CONNECTION, CUSTOM_METRICS.
+	// Possible values are: UTILIZATION, RATE, CONNECTION, CUSTOM_METRICS, IN_FLIGHT.
 	BalancingMode *string `json:"balancingMode,omitempty" tf:"balancing_mode,omitempty"`
 
 	// A multiplier applied to the group's maximum servicing capacity
@@ -276,7 +275,7 @@ type BackendParameters struct {
 	// See the Backend Services Overview
 	// for an explanation of load balancing modes.
 	// Default value is UTILIZATION.
-	// Possible values are: UTILIZATION, RATE, CONNECTION, CUSTOM_METRICS.
+	// Possible values are: UTILIZATION, RATE, CONNECTION, CUSTOM_METRICS, IN_FLIGHT.
 	// +kubebuilder:validation:Optional
 	BalancingMode *string `json:"balancingMode,omitempty" tf:"balancing_mode,omitempty"`
 
@@ -313,18 +312,18 @@ type BackendParameters struct {
 	// Note that you must specify an Instance Group or Network Endpoint
 	// Group resource using the fully-qualified URL, rather than a
 	// partial URL.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/compute/v1beta1.InstanceGroupManager
-	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v2/config/namespaced/compute.InstanceGroupExtractor()
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/compute/v1beta1.InstanceGroupManager
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v3/config/namespaced/compute.InstanceGroupExtractor()
 	// +kubebuilder:validation:Optional
 	Group *string `json:"group,omitempty" tf:"group,omitempty"`
 
 	// Reference to a InstanceGroupManager in compute to populate group.
 	// +kubebuilder:validation:Optional
-	GroupRef *v1.NamespacedReference `json:"groupRef,omitempty" tf:"-"`
+	GroupRef *v2.NamespacedReference `json:"groupRef,omitempty" tf:"-"`
 
 	// Selector for a InstanceGroupManager in compute to populate group.
 	// +kubebuilder:validation:Optional
-	GroupSelector *v1.NamespacedSelector `json:"groupSelector,omitempty" tf:"-"`
+	GroupSelector *v2.NamespacedSelector `json:"groupSelector,omitempty" tf:"-"`
 
 	// The max number of simultaneous connections for the group. Can
 	// be used with either CONNECTION or UTILIZATION balancing modes.
@@ -703,18 +702,18 @@ type BackendServiceInitParameters struct {
 	// A health check must be specified unless the backend service uses an internet
 	// or serverless NEG as a backend.
 	// For internal load balancing, a URL to a HealthCheck resource must be specified instead.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/compute/v1beta1.HealthCheck
-	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v2/config/namespaced/common.SelfLinkExtractor()
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/compute/v1beta1.HealthCheck
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v3/config/namespaced/common.SelfLinkExtractor()
 	// +listType=set
 	HealthChecks []*string `json:"healthChecks,omitempty" tf:"health_checks,omitempty"`
 
 	// References to HealthCheck in compute to populate healthChecks.
 	// +kubebuilder:validation:Optional
-	HealthChecksRefs []v1.NamespacedReference `json:"healthChecksRefs,omitempty" tf:"-"`
+	HealthChecksRefs []v2.NamespacedReference `json:"healthChecksRefs,omitempty" tf:"-"`
 
 	// Selector for a list of HealthCheck in compute to populate healthChecks.
 	// +kubebuilder:validation:Optional
-	HealthChecksSelector *v1.NamespacedSelector `json:"healthChecksSelector,omitempty" tf:"-"`
+	HealthChecksSelector *v2.NamespacedSelector `json:"healthChecksSelector,omitempty" tf:"-"`
 
 	// Specifies preference of traffic to the backend (from the proxy and from the client for proxyless gRPC).
 	// Possible values are: IPV4_ONLY, PREFER_IPV6, IPV6_ONLY.
@@ -765,6 +764,10 @@ type BackendServiceInitParameters struct {
 	// loadBalancingScheme set to INTERNAL_SELF_MANAGED or EXTERNAL_MANAGED.
 	// Structure is documented below.
 	OutlierDetection *OutlierDetectionInitParameters `json:"outlierDetection,omitempty" tf:"outlier_detection,omitempty"`
+
+	// Additional params passed with the request, but not persisted as part of resource payload
+	// Structure is documented below.
+	Params *BackendServiceParamsInitParameters `json:"params,omitempty" tf:"params,omitempty"`
 
 	// Name of backend port. The same name should appear in the instance
 	// groups referenced by this service. Required when the load balancing
@@ -875,6 +878,10 @@ type BackendServiceObservation struct {
 	// +listType=set
 	CustomResponseHeaders []*string `json:"customResponseHeaders,omitempty" tf:"custom_response_headers,omitempty"`
 
+	// Defaults to DELETE.
+	// When set to "DELETE", deleting the resource is allowed.
+	DeletionPolicy *string `json:"deletionPolicy,omitempty" tf:"deletion_policy,omitempty"`
+
 	// An optional description of this resource.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
@@ -974,6 +981,10 @@ type BackendServiceObservation struct {
 	// loadBalancingScheme set to INTERNAL_SELF_MANAGED or EXTERNAL_MANAGED.
 	// Structure is documented below.
 	OutlierDetection *OutlierDetectionObservation `json:"outlierDetection,omitempty" tf:"outlier_detection,omitempty"`
+
+	// Additional params passed with the request, but not persisted as part of resource payload
+	// Structure is documented below.
+	Params *BackendServiceParamsObservation `json:"params,omitempty" tf:"params,omitempty"`
 
 	// Name of backend port. The same name should appear in the instance
 	// groups referenced by this service. Required when the load balancing
@@ -1136,19 +1147,19 @@ type BackendServiceParameters struct {
 	// A health check must be specified unless the backend service uses an internet
 	// or serverless NEG as a backend.
 	// For internal load balancing, a URL to a HealthCheck resource must be specified instead.
-	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v2/apis/namespaced/compute/v1beta1.HealthCheck
-	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v2/config/namespaced/common.SelfLinkExtractor()
+	// +crossplane:generate:reference:type=github.com/upbound/provider-gcp/v3/apis/namespaced/compute/v1beta1.HealthCheck
+	// +crossplane:generate:reference:extractor=github.com/upbound/provider-gcp/v3/config/namespaced/common.SelfLinkExtractor()
 	// +kubebuilder:validation:Optional
 	// +listType=set
 	HealthChecks []*string `json:"healthChecks,omitempty" tf:"health_checks,omitempty"`
 
 	// References to HealthCheck in compute to populate healthChecks.
 	// +kubebuilder:validation:Optional
-	HealthChecksRefs []v1.NamespacedReference `json:"healthChecksRefs,omitempty" tf:"-"`
+	HealthChecksRefs []v2.NamespacedReference `json:"healthChecksRefs,omitempty" tf:"-"`
 
 	// Selector for a list of HealthCheck in compute to populate healthChecks.
 	// +kubebuilder:validation:Optional
-	HealthChecksSelector *v1.NamespacedSelector `json:"healthChecksSelector,omitempty" tf:"-"`
+	HealthChecksSelector *v2.NamespacedSelector `json:"healthChecksSelector,omitempty" tf:"-"`
 
 	// Specifies preference of traffic to the backend (from the proxy and from the client for proxyless gRPC).
 	// Possible values are: IPV4_ONLY, PREFER_IPV6, IPV6_ONLY.
@@ -1207,6 +1218,11 @@ type BackendServiceParameters struct {
 	// Structure is documented below.
 	// +kubebuilder:validation:Optional
 	OutlierDetection *OutlierDetectionParameters `json:"outlierDetection,omitempty" tf:"outlier_detection,omitempty"`
+
+	// Additional params passed with the request, but not persisted as part of resource payload
+	// Structure is documented below.
+	// +kubebuilder:validation:Optional
+	Params *BackendServiceParamsParameters `json:"params,omitempty" tf:"params,omitempty"`
 
 	// Name of backend port. The same name should appear in the instance
 	// groups referenced by this service. Required when the load balancing
@@ -1269,6 +1285,34 @@ type BackendServiceParameters struct {
 	TimeoutSec *float64 `json:"timeoutSec,omitempty" tf:"timeout_sec,omitempty"`
 }
 
+type BackendServiceParamsInitParameters struct {
+
+	// Resource manager tags to be bound to the backend service. Tag keys and values have the
+	// same definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id},
+	// and values are in the format tagValues/456.
+	// +mapType=granular
+	ResourceManagerTags map[string]*string `json:"resourceManagerTags,omitempty" tf:"resource_manager_tags,omitempty"`
+}
+
+type BackendServiceParamsObservation struct {
+
+	// Resource manager tags to be bound to the backend service. Tag keys and values have the
+	// same definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id},
+	// and values are in the format tagValues/456.
+	// +mapType=granular
+	ResourceManagerTags map[string]*string `json:"resourceManagerTags,omitempty" tf:"resource_manager_tags,omitempty"`
+}
+
+type BackendServiceParamsParameters struct {
+
+	// Resource manager tags to be bound to the backend service. Tag keys and values have the
+	// same definition as resource manager tags. Keys must be in the format tagKeys/{tag_key_id},
+	// and values are in the format tagValues/456.
+	// +kubebuilder:validation:Optional
+	// +mapType=granular
+	ResourceManagerTags map[string]*string `json:"resourceManagerTags,omitempty" tf:"resource_manager_tags,omitempty"`
+}
+
 type BaseEjectionTimeInitParameters struct {
 
 	// Span of time that's a fraction of a second at nanosecond
@@ -1312,19 +1356,19 @@ type BaseEjectionTimeParameters struct {
 
 type CdnPolicyBypassCacheOnRequestHeadersInitParameters struct {
 
-	// The header field name to match on when bypassing cache. Values are case-insensitive.
+	// The header name to match on for logging.
 	HeaderName *string `json:"headerName,omitempty" tf:"header_name,omitempty"`
 }
 
 type CdnPolicyBypassCacheOnRequestHeadersObservation struct {
 
-	// The header field name to match on when bypassing cache. Values are case-insensitive.
+	// The header name to match on for logging.
 	HeaderName *string `json:"headerName,omitempty" tf:"header_name,omitempty"`
 }
 
 type CdnPolicyBypassCacheOnRequestHeadersParameters struct {
 
-	// The header field name to match on when bypassing cache. Values are case-insensitive.
+	// The header name to match on for logging.
 	// +kubebuilder:validation:Optional
 	HeaderName *string `json:"headerName" tf:"header_name,omitempty"`
 }
@@ -1765,11 +1809,18 @@ type IapInitParameters struct {
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 
 	// OAuth2 Client ID for IAP
-	Oauth2ClientID *string `json:"oauth2ClientId,omitempty" tf:"oauth2_client_id,omitempty"`
+	// Note: This property is sensitive and will not be displayed in the plan.
+	Oauth2ClientIDSecretRef *v2.LocalSecretKeySelector `json:"oauth2ClientIdSecretRef,omitempty" tf:"-"`
+
+	// Triggers update of oauth2_client_id_wo write-only. Increment this value when an update to oauth2_client_id_wo is needed. For more info see updating write-only arguments
+	Oauth2ClientIDWoVersion *string `json:"oauth2ClientIdWoVersion,omitempty" tf:"oauth2_client_id_wo_version,omitempty"`
 
 	// OAuth2 Client Secret for IAP
 	// Note: This property is sensitive and will not be displayed in the plan.
-	Oauth2ClientSecretSecretRef *v1.LocalSecretKeySelector `json:"oauth2ClientSecretSecretRef,omitempty" tf:"-"`
+	Oauth2ClientSecretSecretRef *v2.LocalSecretKeySelector `json:"oauth2ClientSecretSecretRef,omitempty" tf:"-"`
+
+	// Triggers update of oauth2_client_secret_wo write-only. Increment this value when an update to oauth2_client_secret_wo is needed. For more info see updating write-only arguments
+	Oauth2ClientSecretWoVersion *string `json:"oauth2ClientSecretWoVersion,omitempty" tf:"oauth2_client_secret_wo_version,omitempty"`
 }
 
 type IapObservation struct {
@@ -1777,8 +1828,11 @@ type IapObservation struct {
 	// Whether the serving infrastructure will authenticate and authorize all incoming requests.
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 
-	// OAuth2 Client ID for IAP
-	Oauth2ClientID *string `json:"oauth2ClientId,omitempty" tf:"oauth2_client_id,omitempty"`
+	// Triggers update of oauth2_client_id_wo write-only. Increment this value when an update to oauth2_client_id_wo is needed. For more info see updating write-only arguments
+	Oauth2ClientIDWoVersion *string `json:"oauth2ClientIdWoVersion,omitempty" tf:"oauth2_client_id_wo_version,omitempty"`
+
+	// Triggers update of oauth2_client_secret_wo write-only. Increment this value when an update to oauth2_client_secret_wo is needed. For more info see updating write-only arguments
+	Oauth2ClientSecretWoVersion *string `json:"oauth2ClientSecretWoVersion,omitempty" tf:"oauth2_client_secret_wo_version,omitempty"`
 }
 
 type IapParameters struct {
@@ -1788,13 +1842,22 @@ type IapParameters struct {
 	Enabled *bool `json:"enabled" tf:"enabled,omitempty"`
 
 	// OAuth2 Client ID for IAP
+	// Note: This property is sensitive and will not be displayed in the plan.
 	// +kubebuilder:validation:Optional
-	Oauth2ClientID *string `json:"oauth2ClientId,omitempty" tf:"oauth2_client_id,omitempty"`
+	Oauth2ClientIDSecretRef *v2.LocalSecretKeySelector `json:"oauth2ClientIdSecretRef,omitempty" tf:"-"`
+
+	// Triggers update of oauth2_client_id_wo write-only. Increment this value when an update to oauth2_client_id_wo is needed. For more info see updating write-only arguments
+	// +kubebuilder:validation:Optional
+	Oauth2ClientIDWoVersion *string `json:"oauth2ClientIdWoVersion,omitempty" tf:"oauth2_client_id_wo_version,omitempty"`
 
 	// OAuth2 Client Secret for IAP
 	// Note: This property is sensitive and will not be displayed in the plan.
 	// +kubebuilder:validation:Optional
-	Oauth2ClientSecretSecretRef *v1.LocalSecretKeySelector `json:"oauth2ClientSecretSecretRef,omitempty" tf:"-"`
+	Oauth2ClientSecretSecretRef *v2.LocalSecretKeySelector `json:"oauth2ClientSecretSecretRef,omitempty" tf:"-"`
+
+	// Triggers update of oauth2_client_secret_wo write-only. Increment this value when an update to oauth2_client_secret_wo is needed. For more info see updating write-only arguments
+	// +kubebuilder:validation:Optional
+	Oauth2ClientSecretWoVersion *string `json:"oauth2ClientSecretWoVersion,omitempty" tf:"oauth2_client_secret_wo_version,omitempty"`
 }
 
 type IntervalInitParameters struct {
@@ -1892,6 +1955,14 @@ type LogConfigInitParameters struct {
 	// Possible values are: INCLUDE_ALL_OPTIONAL, EXCLUDE_ALL_OPTIONAL, CUSTOM.
 	OptionalMode *string `json:"optionalMode,omitempty" tf:"optional_mode,omitempty"`
 
+	// This field can only be specified if logging is enabled for this backend service and if the BackendService protocol is one of HTTP, HTTPS, HTTP2 and GRPC. Contains a list of request headers to be logged.
+	// Structure is documented below.
+	RequestHeaders []RequestHeadersInitParameters `json:"requestHeaders,omitempty" tf:"request_headers,omitempty"`
+
+	// This field can only be specified if logging is enabled for this backend service and if the BackendService protocol is one of HTTP, HTTPS, HTTP2 and GRPC. Contains a list of response headers to be logged.
+	// Structure is documented below.
+	ResponseHeaders []ResponseHeadersInitParameters `json:"responseHeaders,omitempty" tf:"response_headers,omitempty"`
+
 	// This field can only be specified if logging is enabled for this backend service. The value of
 	// the field must be in [0, 1]. This configures the sampling rate of requests to the load balancer
 	// where 1.0 means all logged requests are reported and 0.0 means no logged requests are reported.
@@ -1914,6 +1985,14 @@ type LogConfigObservation struct {
 	// Supported values: INCLUDE_ALL_OPTIONAL, EXCLUDE_ALL_OPTIONAL, CUSTOM.
 	// Possible values are: INCLUDE_ALL_OPTIONAL, EXCLUDE_ALL_OPTIONAL, CUSTOM.
 	OptionalMode *string `json:"optionalMode,omitempty" tf:"optional_mode,omitempty"`
+
+	// This field can only be specified if logging is enabled for this backend service and if the BackendService protocol is one of HTTP, HTTPS, HTTP2 and GRPC. Contains a list of request headers to be logged.
+	// Structure is documented below.
+	RequestHeaders []RequestHeadersObservation `json:"requestHeaders,omitempty" tf:"request_headers,omitempty"`
+
+	// This field can only be specified if logging is enabled for this backend service and if the BackendService protocol is one of HTTP, HTTPS, HTTP2 and GRPC. Contains a list of response headers to be logged.
+	// Structure is documented below.
+	ResponseHeaders []ResponseHeadersObservation `json:"responseHeaders,omitempty" tf:"response_headers,omitempty"`
 
 	// This field can only be specified if logging is enabled for this backend service. The value of
 	// the field must be in [0, 1]. This configures the sampling rate of requests to the load balancer
@@ -1940,6 +2019,16 @@ type LogConfigParameters struct {
 	// Possible values are: INCLUDE_ALL_OPTIONAL, EXCLUDE_ALL_OPTIONAL, CUSTOM.
 	// +kubebuilder:validation:Optional
 	OptionalMode *string `json:"optionalMode,omitempty" tf:"optional_mode,omitempty"`
+
+	// This field can only be specified if logging is enabled for this backend service and if the BackendService protocol is one of HTTP, HTTPS, HTTP2 and GRPC. Contains a list of request headers to be logged.
+	// Structure is documented below.
+	// +kubebuilder:validation:Optional
+	RequestHeaders []RequestHeadersParameters `json:"requestHeaders,omitempty" tf:"request_headers,omitempty"`
+
+	// This field can only be specified if logging is enabled for this backend service and if the BackendService protocol is one of HTTP, HTTPS, HTTP2 and GRPC. Contains a list of response headers to be logged.
+	// Structure is documented below.
+	// +kubebuilder:validation:Optional
+	ResponseHeaders []ResponseHeadersParameters `json:"responseHeaders,omitempty" tf:"response_headers,omitempty"`
 
 	// This field can only be specified if logging is enabled for this backend service. The value of
 	// the field must be in [0, 1]. This configures the sampling rate of requests to the load balancer
@@ -2204,6 +2293,44 @@ type PolicyParameters struct {
 	// Name of the cookie.
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name" tf:"name,omitempty"`
+}
+
+type RequestHeadersInitParameters struct {
+
+	// The header name to match on for logging.
+	HeaderName *string `json:"headerName,omitempty" tf:"header_name,omitempty"`
+}
+
+type RequestHeadersObservation struct {
+
+	// The header name to match on for logging.
+	HeaderName *string `json:"headerName,omitempty" tf:"header_name,omitempty"`
+}
+
+type RequestHeadersParameters struct {
+
+	// The header name to match on for logging.
+	// +kubebuilder:validation:Optional
+	HeaderName *string `json:"headerName" tf:"header_name,omitempty"`
+}
+
+type ResponseHeadersInitParameters struct {
+
+	// The header name to match on for logging.
+	HeaderName *string `json:"headerName,omitempty" tf:"header_name,omitempty"`
+}
+
+type ResponseHeadersObservation struct {
+
+	// The header name to match on for logging.
+	HeaderName *string `json:"headerName,omitempty" tf:"header_name,omitempty"`
+}
+
+type ResponseHeadersParameters struct {
+
+	// The header name to match on for logging.
+	// +kubebuilder:validation:Optional
+	HeaderName *string `json:"headerName" tf:"header_name,omitempty"`
 }
 
 type SecuritySettingsInitParameters struct {
@@ -2504,8 +2631,8 @@ type BackendServiceSpec struct {
 
 // BackendServiceStatus defines the observed state of BackendService.
 type BackendServiceStatus struct {
-	v1.ResourceStatus `json:",inline"`
-	AtProvider        BackendServiceObservation `json:"atProvider,omitempty"`
+	v2.ManagedResourceStatus `json:",inline"`
+	AtProvider               BackendServiceObservation `json:"atProvider,omitempty"`
 }
 
 // +kubebuilder:object:root=true
